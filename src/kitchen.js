@@ -53,6 +53,7 @@ const kst = document.createElement('style');
 kst.textContent = `#kitbtn { position: absolute; left: 3.2%; top: calc(2.6% + 15.2%); width: 11%; aspect-ratio: 126 / 97; border-radius: 30%; z-index: 5; cursor: pointer;
     border: 0; background: rgba(253, 248, 238, .82); box-shadow: 0 2px 6px rgba(60, 40, 20, .25); font-size: 1.35em; padding: 0; }
   #kitbtn.ready::after { content: ''; position: absolute; right: 6%; top: 6%; width: 18%; aspect-ratio: 1; border-radius: 50%; background: #e8863a; }
+  .kit-x { display: block; margin: .9em auto 0; padding: .45em 1.6em; border: 0; border-radius: 999px; background: rgba(120, 90, 60, .12); color: inherit; font: 600 .85em/1.2 inherit; font-family: inherit; cursor: pointer; }
   .kit-dish { display: flex; gap: .55em; align-items: center; width: 100%; text-align: left; }
   .kit-dish .e { font-size: 1.6em; } .kit-dish small { display: block; margin: 0; }
   .kit-pot { position: relative; text-align: center; font-size: 3.4em; line-height: 1.1; margin: .2em 0; }
@@ -83,24 +84,27 @@ function kBubble(sec = 3) {
 }
 
 // ---------------------------------------------------------------- cooking
+const OUT = `<button class="kit-x" data-kx>${'Đóng lại'}</button>`;   // every kitchen paper can be put away
 function openKitchen() {
   if (S.kit.done === dayKey() && S.kit.dish >= 0) { dishDone(S.kit.dish, true); return; }
   const sea = kSeason();
   const rows = DISHES.map((d, i) => `<button class="reply kit-dish" data-kd="${i}"><span class="e">${ITEM_IMG[d.k] ? `<img src="${ITEM_IMG[d.k]}" alt="" style="height:1.6em">` : d.e}</span><span><b>${d.name}</b>${S.kit.cooked[i] ? ' ✓' : ''}${d.when.includes(sea) && d.when.length < 4 ? ' · 🍃 hợp mùa' : ''}<small>${d.ing}</small></span></button>`).join('');
-  showPaper(`${kpic('kit_stove', '🔥🍲', 5)}<p class="bub">Hôm nay nấu món gì nhỉ?</p>${rows}<small>Mỗi ngày nấu một món · đang là ${SEASON_NAME[sea]}</small>`, null, true);
+  showPaper(`${kpic('kit_stove', '🔥🍲', 5)}<p class="bub">Hôm nay nấu món gì nhỉ?</p>${rows}<small>Mỗi ngày nấu một món · đang là ${SEASON_NAME[sea]}</small>` + OUT, null, 'out');
 }
 let kFans = 0, kCooking = -1;
 function cook(i) {
   const d = DISHES[i]; kFans = 0; kCooking = i;
   showPaper(`<p class="bub">${d.name}: cho nguyên liệu vào nồi đất, rồi quạt than nhẹ ba nhịp nhé.</p>
     <div class="kit-pot" id="kit-pot"><span class="steam">♨️</span>${ITEM_IMG.kit_stove ? `<span class="pot"><img class="stove" src="${ITEM_IMG.kit_stove}" alt="" style="height:2.6em"></span>` : '<span class="pot">🍲</span><span class="ember">🔥🔥🔥</span>'}</div>
-    <button class="reply" id="kit-fan" style="text-align:center">${ITEM_IMG.kit_fan ? `<img src="${ITEM_IMG.kit_fan}" alt="" style="height:2.2em;vertical-align:middle;margin-right:.2em"> ` : '🪭 '}Quạt than (<span id="kit-n">0</span>/3)</button>`, null, true);
+    <button class="reply" id="kit-fan" style="text-align:center">${ITEM_IMG.kit_fan ? `<img src="${ITEM_IMG.kit_fan}" alt="" style="height:2.2em;vertical-align:middle;margin-right:.2em"> ` : '🪭 '}Quạt than (<span id="kit-n">0</span>/3)</button>` + OUT, () => { if (kFans < 3) kCooking = -1; }, 'out');
 }
 function fanOnce() {   // the paper may re-render while its text types out, so every lookup is fresh
   const i = kCooking; if (i < 0 || kFans >= 3) return;
   kFans++; kFan(); const n = $('#kit-n'), pot = $('#kit-pot'), fan = $('#kit-fan');
   if (n) n.textContent = kFans; if (pot) pot.className = 'kit-pot h' + kFans; if (fan) bump(fan);
   if (kFans === 3) {
+      const x = document.querySelector('#note [data-kx]'); if (x) x.remove();
+      $('#note-wrap').dataset.modal = '1';   // the pot is boiling: wait for the dish
       setTimeout(() => { const p = $('#kit-pot'), f = $('#kit-fan'); if (p) p.classList.add('boil'); kBubble(3); if (f) f.textContent = 'Nồi đất sôi lụp bụp…'; }, 500);
       setTimeout(() => {
         const k = S.kit, sea = kSeason();
@@ -115,7 +119,7 @@ function dishDone(i, again) {
   const nbs = KIT_NB.filter(n => KTEST || n.met()), used = S.kit.used;
   const acts = used ? `<small>${used === 'eat' ? 'Bạn đã thưởng thức món hôm nay rồi. Mai mình nấu tiếp nhé.' : `Đã gửi tặng ${esc(KIT_NB.find(n => n.id === used).who)}.`}</small>`
     : `<button class="reply" id="kit-eat">🥄 Tự thưởng thức</button>` + (nbs.length ? `<button class="reply" id="kit-give">🎁 Gửi tặng hàng xóm</button>` : '');
-  showPaper(`${kpic(d.k, d.e, 6)}<p class="bub"><b>${d.name}</b><br>${d.done}</p>${fit && !again ? `<small>🍃 Đúng ${SEASON_NAME[sea]}, món này ngon hơn hẳn.</small>` : ''}${acts}`, null, true);
+  showPaper(`${kpic(d.k, d.e, 6)}<p class="bub"><b>${d.name}</b><br>${d.done}</p>${fit && !again ? `<small>🍃 Đúng ${SEASON_NAME[sea]}, món này ngon hơn hẳn.</small>` : ''}${acts}` + OUT, null, used ? false : 'out');
 }
 function kitEat() {
   const d = DISHES[S.kit.dish]; if (S.kit.used) return;
@@ -127,7 +131,7 @@ function kitEat() {
 function kitGive() {
   const d = DISHES[S.kit.dish], nbs = KIT_NB.filter(n => KTEST || n.met()); if (S.kit.used) return;
   {
-    showPaper(`<p class="bub">Gửi ${d.name.toLowerCase()} cho ai đây?</p>${nbs.map(n => `<button class="reply" data-kn="${n.id}">${n.e} ${n.who} <small style="display:inline">· ${n.by}</small></button>`).join('')}`, null, true);
+    showPaper(`<p class="bub">Gửi ${d.name.toLowerCase()} cho ai đây?</p>${nbs.map(n => `<button class="reply" data-kn="${n.id}">${n.e} ${n.who} <small style="display:inline">· ${n.by}</small></button>`).join('')}` + OUT, null, 'out');
   }
 }
 function kitSend(id) {
@@ -137,8 +141,9 @@ function kitSend(id) {
 }
 // one delegated listener: buttons inside the paper survive its re-renders
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('#kit-fan, #kit-eat, #kit-give, [data-kd], [data-kn]'); if (!t) return;
+  const t = e.target.closest && e.target.closest('#kit-fan, #kit-eat, #kit-give, [data-kd], [data-kn], [data-kx]'); if (!t) return;
   e.stopPropagation();
+  if (t.dataset.kx !== undefined) { closeNote(); return; }
   if (t.id === 'kit-fan') fanOnce(); else if (t.id === 'kit-eat') kitEat(); else if (t.id === 'kit-give') kitGive();
   else if (t.dataset.kd !== undefined) { SFX.click(); cook(+t.dataset.kd); } else kitSend(t.dataset.kn);
 }, true);

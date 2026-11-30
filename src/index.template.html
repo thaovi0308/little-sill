@@ -1420,7 +1420,7 @@ function openDiary() {
 }
 let onNoteClose = null;
 function showPaper(html, onClose, modal) {
-  $('#note').classList.remove('panel'); $('#note').classList.add('letter'); $('#note-wrap').dataset.modal = modal ? '1' : '';
+  $('#note').classList.remove('panel'); $('#note').classList.add('letter'); $('#note-wrap').dataset.modal = modal === 'out' ? 'out' : modal ? '1' : '';
   $("#note").innerHTML = html; $("#note").scrollTop = 0; onNoteClose = onClose || null;
   highlight($('#note')); startTyping();
   $('#note-wrap').classList.add('show'); SFX.paper();
@@ -2328,7 +2328,13 @@ function openKeepsakes() {
 }
 const _showNote = showNote;
 showNote = function () { $('#note').classList.remove('letter', 'panel'); $('#note-wrap').dataset.modal = ''; _showNote(); };
-$('#note-wrap').addEventListener('click', () => { if ($('#note-wrap').dataset.modal) return; closeNote(); });
+// modal '1' waits for a choice, 'out' also closes on a tap outside the paper; a paper with nothing left to press always closes (Vi 30/11: stuck on a dish already given away)
+const noteDeadEnd = () => !document.querySelector('#note .after[hidden]') && ![...document.querySelectorAll('#note *')].some(el => el.getClientRects().length && (el.matches('button:not(:disabled), a[href], input, textarea, select') || getComputedStyle(el).cursor === 'pointer'));
+$('#note-wrap').addEventListener('click', e => {
+  const m = $('#note-wrap').dataset.modal;
+  if (m && !(m === 'out' && !e.target.closest('#note')) && !noteDeadEnd()) return;
+  closeNote();
+});
 
 // ---------------------------------------------------------------- chime physics
 const chime = { a: 0, v: 0, el: $('#p-chime'), lastRing: 0 };
