@@ -84,11 +84,11 @@ place(qSky, 116, 196, 480, 420);
 const vst = document.createElement('style');
 vst.textContent = `#qsky { position: absolute; overflow: hidden; pointer-events: none; }
   #qsky .qbird { position: absolute; width: 18%; filter: drop-shadow(0 2px 2px rgba(30,20,50,.25)); }
-  #p-qenv, #p-qche { filter: drop-shadow(0 3px 3px rgba(50,30,20,.3)); }
-  #p-vrose { filter: drop-shadow(0 2px 2px rgba(50,30,20,.3)); }
-  #p-qthread { filter: drop-shadow(0 1px 1px rgba(60,20,20,.3)); }
+  #p-qenv, #p-qche { filter: var(--lt) drop-shadow(0 3px 3px rgba(50,30,20,.3)); }
+  #p-vrose { filter: var(--lt) drop-shadow(0 2px 2px rgba(50,30,20,.3)); }
+  #p-qthread { filter: var(--lt) drop-shadow(0 1px 1px rgba(60,20,20,.3)); }
   #p-qenv.wait { animation: qwait 2.6s ease-in-out infinite; }
-  @keyframes qwait { 0%,100% { filter: drop-shadow(0 3px 3px rgba(50,30,20,.3)); } 50% { filter: drop-shadow(0 0 8px rgba(255,214,150,.95)); } }
+  @keyframes qwait { 0%,100% { filter: var(--lt) drop-shadow(0 3px 3px rgba(50,30,20,.3)); } 50% { filter: var(--lt) drop-shadow(0 0 8px rgba(255,214,150,.95)); } }
   .nb .nb-rose { position: absolute; right: 4%; top: -3%; width: 13%; transform: rotate(18deg); filter: drop-shadow(0 2px 2px rgba(60,30,20,.3)); pointer-events: none; }
   .nb { position: relative; }
   .vl-pick { display: flex; gap: .6em; justify-content: center; margin: .4em 0; }

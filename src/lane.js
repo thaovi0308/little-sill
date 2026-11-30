@@ -185,7 +185,7 @@ $('#p-incense').after(oilEl); hitsEl.append(oilHit);
 function applyOil() {
   const on = !!(S.oilOut && S.keep.oil_lamp && ITEM_IMG.oil_lamp);
   oilEl.style.display = oilHit.style.display = on ? '' : 'none'; if (!on) return;
-  oilEl.src = ITEM_IMG[S.oilLit ? 'oil_lamp_on' : 'oil_lamp']; place(oilEl, ...OIL[S.oilLit ? 'on' : 'off']); place(oilHit, 488, 1024, 88, 130);
+  oilEl.classList.toggle('lit', !!S.oilLit); oilEl.src = ITEM_IMG[S.oilLit ? 'oil_lamp_on' : 'oil_lamp']; place(oilEl, ...OIL[S.oilLit ? 'on' : 'off']); place(oilHit, 488, 1024, 88, 130);
 }
 oilHit.addEventListener('click', e => {
   e.stopPropagation(); S.oilLit = !S.oilLit; save(); applyOil(); bump(oilEl);

@@ -41,11 +41,10 @@ const decoLayer = document.createElement('div'); decoLayer.id = 'decor';
 $('#p-chime').before(decoLayer);   // behind every prop on the sill, in front of the window
 function applyDecor() {
   decoLayer.innerHTML = '';
-  const add = (src, box, lit) => { if (!src) return; const im = document.createElement('img'); im.className = 'prop'; im.alt = ''; im.src = src; if (lit) im.dataset.lit = 1; place(im, ...box); decoLayer.append(im); };
+  const add = (src, box, lit) => { if (!src) return; const im = document.createElement('img'); im.className = 'prop'; im.alt = ''; im.src = src; if (lit) { im.dataset.lit = 1; im.classList.add('lit'); } place(im, ...box); decoLayer.append(im); };
   const cu = DECOR.curtain.items[S.decor.curtain]; if (cu) { add(cu.l, cu.boxL); add(cu.r, cu.boxR); }
   const ga = DECOR.garland.items[S.decor.garland]; if (ga) { const on = S.weather !== 'sunset' && ga.srcNight; add(on || ga.src, ga.box, on); }
-  const dim = { night: 'brightness(.84) saturate(.85)', rain: 'brightness(.93) saturate(.9)' }[S.weather] || '';
-  decoLayer.querySelectorAll('img:not([data-lit])').forEach(im => im.style.filter = dim);   // lit bulbs keep their glow
+  decoLayer.querySelectorAll('img:not([data-lit])').forEach(im => im.style.filter = 'var(--lt)');   // lit bulbs keep their glow
 }
 const _setWeatherDeco = setWeather;
 setWeather = function () { const r = _setWeatherDeco.apply(this, arguments); applyDecor(); return r; };
