@@ -195,6 +195,7 @@
   .nb #nb-old { display: block; margin-top: .8em; font-style: normal; }
   .nb .ans, .dpage .ans { color: #3f2f22; white-space: pre-wrap; overflow-wrap: anywhere; }
   .stamp { display: inline-block; width: 2.8em; height: 2.8em; transform: rotate(-12deg); opacity: .9; align-self: flex-end; mix-blend-mode: multiply; }
+  .nb img.stamp { width: 3.6em; height: 3.6em; filter: none; margin-right: .4em; } .nb img.stamp, .dpage .stamp { object-fit: contain; flex: none; }
   .stamp.fresh { animation: stampIn .5s cubic-bezier(.3,1.6,.5,1); }
   @keyframes stampIn { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-12deg); opacity: .85; } }
   .dpage { position: relative; border-top: 1px dashed rgba(120,90,60,.3); padding: .5em 0; } .dpage .q { margin: .2em 0; opacity: .75; } .dpage .ans { margin: .2em 3em .2em 0; }
@@ -1330,7 +1331,7 @@ const XMAS_Q = ['Món quà nhỏ nào năm nay khiến bạn vui nhất?', 'Có 
   'Một mùi hương làm bạn nhớ những ngày cuối năm?', 'Nếu treo một điều ước lên cây thông, bạn sẽ viết gì?', 'Năm nay, bạn đã dịu dàng với chính mình lúc nào?'];
 const MOODS = ['☀️ nhẹ nhõm', '🌧️ hơi buồn', '🍵 bình yên', '🌙 mệt mỏi'];
 const STAMPS = [['🐾', 'dấu chân Bánh Quy', 'st_paw'], ['🍁', 'lá phong của sóc', 'stamp_leaf', 'leaf'], ['🌙', 'vầng trăng của bạn cú', 'st_moon'],
-  ['🪶', 'lông chim sẻ', 'k_feather', 'k_feather'], ['🔘', 'cúc áo đồng', 'k_button', 'k_button'], ['🎨', 'màu xanh pastel của cậu họa sĩ', 'k_tube', 'k_tube'], ['🕰️', 'đồng hồ quả quýt của bác', 'st_watch', 'watch'],
+  ['🪶', 'lông chim sẻ', 'st_feather', 'k_feather'], ['🔘', 'cúc áo đồng', 'st_button', 'k_button'], ['🎨', 'màu xanh pastel của cậu họa sĩ', 'st_tube', 'k_tube'], ['🕰️', 'đồng hồ quả quýt của bác', 'st_watch', 'watch'],
   ['🕰️', 'Đồng Hồ Mùa Xuân', 'st_tet_watch', 'st_tet_watch'], ['🖌️', 'Cọ Vẽ Hoa Mai', 'st_tet_brush', 'st_tet_brush'], ['🐱', 'Mèo Đeo Nơ Đỏ', 'st_tet_cat', 'st_tet_cat'], ['🌼', 'Cánh Mai Vàng', 'st_tet_mai', 'st_tet_mai'],
   ['🔔', 'Chuông Giáng Sinh', 'st_xmas_bell', 'st_xmas_bell'], ['❄️', 'Bông Tuyết', 'st_xmas_snow', 'st_xmas_snow'], ['📖', 'Quyển Sách Mở', 'st_book', 'st_book']];
 function stampPick() {   // Vi 26/11: keepsakes unlock more stamps (feather, button, pastel tube, the squirrel's leaf)
