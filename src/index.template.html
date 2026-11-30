@@ -256,6 +256,8 @@
     background: #fffdf7; font: inherit; font-style: normal; font-size: .85em; color: inherit; text-align: left; cursor: pointer; }
   .breath { display: flex; flex-direction: column; align-items: center; gap: 1.4em; padding: .6em 0; }
   .breath .cupv { position: relative; width: 13em; }
+  .breath .cupv img.add { position: absolute; width: 30%; height: auto; bottom: -4%; left: -16%; } .breath .cupv img.add.lime { left: auto; right: -10%; width: 26%; }
+  .breath .cupv.tall { width: 7em; } .breath .cupv.tall .dot { display: none; }
   .breath .cupv img:first-child { width: 100%; display: block; }
   .breath .cupv .dot { position: absolute; left: 24%; top: 12%; width: 40%; height: auto; opacity: .55; background: none; transform: scale(.7); transition: transform 4s ease-in-out; }
   .breath .dot0 { width: 4.2em; height: 4.2em; border-radius: 50%; background: radial-gradient(circle, #ffe7b8, #f4c58c);
@@ -810,8 +812,8 @@ function applyFood() { $('#p-cookies').style.opacity = S.food === 'milk' ? 1 : 0
   $('#p-plate').style.visibility = S.food === 'seeds' ? 'hidden' : ''; }
 place($('#p-seeds'), 242, 845, 98, 59);
 function applyTea() { $('#p-tea').style.opacity = S.tea ? 1 : 0; HITS.cup.el.style.display = S.tea ? '' : 'none';
-  const x = !!window.xmasView, el = $('#p-tea');   // Giáng Sinh: a cup of cocoa instead of the tea
-  if (x !== (el.dataset.cocoa === '1')) { el.dataset.cocoa = x ? '1' : ''; if (x) { el.src = ITEM_IMG.cocoa; place(el, 444, 1036, 60, 84); } else { el.src = '{{PROP_tea}}'; place(el, 420, 1043, 100, 77.5); } } }
+  const k = teaKind(), el = $('#p-tea'), src = k === 'bpea' && teaAdds(k).includes('lime') ? ITEM_IMG.tc_violet : TEA_KINDS[k].cup;
+  if (el.dataset.src !== src) { el.dataset.src = src; el.src = src; place(el, ...(k === 'cocoa' ? [444, 1036, 60, 84] : k === 'sam' ? [442, 1016, 57, 104.5] : [420, 1043, 100, 77.5])); } }
 const POT2 = [664, 1118, 0.5];   // second pot: centre x, bottom y, scale (on the desk, by the candle)
 const gardenAt = i => i ? S.garden2 : S.garden;
 const allGardens = () => [S.garden, S.garden2].filter(Boolean);
@@ -1498,7 +1500,7 @@ function storyGate(id) {
 }
 // guide review 28/11: a toast that pops up by itself while a letter/panel is open waits until it closes (it covered the paper);
 // feedback for a tap inside the paper (copied, saved…) still shows at once
-const COVER = '#note-wrap.show, #amap.show, #mbox.show, #shop.show, #bks.show, #decoui.show';
+const COVER = '#note-wrap.show, #amap.show, #mbox.show, #shop.show, #bks.show, #decoui.show, #teaui.show';
 let noteTapAt = 0, toastWait = [];
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#note-wrap, #amap, #mbox, #shop, #bks')) noteTapAt = performance.now(); }, true);
 const covered = () => !!document.querySelector(COVER);
@@ -1519,7 +1521,7 @@ const toastMO = new MutationObserver(() => {   // a paper opening over a toast t
     t.classList.remove('show'); if (!toastWait.some(w => w[0] === t.textContent)) toastWait.unshift([t.textContent, 2600]);
   }
 });
-setTimeout(() => ['#note-wrap', '#amap', '#mbox', '#shop', '#bks'].forEach(q => { const el = $(q); if (el) toastMO.observe(el, { attributes: true, attributeFilter: ['class'] }); }), 0);
+setTimeout(() => ['#note-wrap', '#amap', '#mbox', '#shop', '#bks', '#decoui', '#teaui'].forEach(q => { const el = $(q); if (el) toastMO.observe(el, { attributes: true, attributeFilter: ['class'] }); }), 0);
 function closeNote() {
   storyLast = Math.max(storyLast, Date.now() + 15000);
   finishTyping();
@@ -1608,25 +1610,34 @@ function readPlane() {
 }
 // ---------- tea + breathing
 // Vi 27/11: flower teas once the player has grown butterfly pea / jasmine (and the ginger slices from the winter letter)
+// Vi 30/11: always a choice — three teas from day one, the others open with what you grow or receive; honey and lime on top (tray in src/tea.js)
 const TEA_KINDS = {
-  daisy:   { name: 'Trà hoa cúc', top: '{{PROP_tea_top}}', say: 'Pha một tách trà hoa cúc 🍵' },
-  bpea:    { name: 'Trà đậu biếc', top: ITEM_IMG.tea_bpea, need: 'bpea', say: 'Pha một tách trà đậu biếc xanh thẳm 💙', extra: ITEM_IMG.tea_lime },
-  jasmine: { name: 'Trà hoa nhài', top: ITEM_IMG.tea_jasmine, need: 'jasmine', say: 'Pha một tách trà nhài thơm dịu, thêm một thìa mật ong 🍯', extra: ITEM_IMG.tea_honey },
-  ginger:  { name: 'Trà gừng', top: '{{PROP_tea_top}}', need: 'sea_ginger', say: 'Pha một tách trà gừng cay ấm của bác 🫚' },
-  sam:     { name: 'Nước sâm mía lau', top: ITEM_IMG.sea_sam, need: 'sea_sam', say: 'Rót một ly nước sâm mát lạnh của chị bán hoa 🥤' },
+  daisy:    { name: 'Trà hoa cúc', top: ITEM_IMG.tt_daisy, cup: '{{PROP_tea}}', say: 'Pha một tách trà hoa cúc 🍵' },
+  green:    { name: 'Trà xanh', top: ITEM_IMG.tt_green, cup: ITEM_IMG.tc_green, say: 'Pha một tách trà xanh thanh mát 🍃' },
+  black:    { name: 'Hồng trà', top: ITEM_IMG.tt_black, cup: ITEM_IMG.tc_black, say: 'Pha một tách hồng trà đậm vị, ấm cả buổi chiều 🫖' },
+  lavender: { name: 'Trà oải hương', top: ITEM_IMG.tt_lavender, cup: ITEM_IMG.tc_lavender, need: 'lavender', hint: 'Thu hoạch oải hương để pha được trà này', say: 'Pha một tách trà oải hương, dịu như một giấc ngủ sâu 💜' },
+  bpea:    { name: 'Trà đậu biếc', top: ITEM_IMG.tea_bpea, cup: ITEM_IMG.tc_bpea, need: 'bpea', hint: 'Thu hoạch hoa đậu biếc để pha được trà này', say: 'Pha một tách trà đậu biếc xanh thẳm 💙' },
+  jasmine: { name: 'Trà hoa nhài', top: ITEM_IMG.tea_jasmine, cup: ITEM_IMG.tc_jasmine, need: 'jasmine', hint: 'Thu hoạch hoa nhài để pha được trà này', say: 'Pha một tách trà nhài thơm dịu 🤍' },
+  ginger:  { name: 'Trà gừng', top: ITEM_IMG.tt_ginger, cup: ITEM_IMG.tc_ginger, need: 'sea_ginger', hint: 'Mùa đông, bác sửa đồng hồ sẽ gửi bạn mấy lát gừng', say: 'Pha một tách trà gừng cay ấm của bác 🫚' },
+  sam:     { name: 'Nước sâm mía lau', top: ITEM_IMG.sea_sam, cup: ITEM_IMG.sea_sam, need: 'sea_sam', hint: 'Mùa hạ, chị bán hoa sẽ mời bạn ly nước sâm', say: 'Rót một ly nước sâm mát lạnh của chị bán hoa 🥤' },
+  cocoa:   { name: 'Ca cao nóng', top: ITEM_IMG.cocoa_top, cup: ITEM_IMG.cocoa, xmas: true, say: 'Pha một cốc ca cao nóng thơm mùi quế ☕' },
 };
-function openTeaPicker() {
-  openPanel('<h3>Hôm nay pha trà gì?</h3>' + Object.entries(TEA_KINDS).filter(([, t]) => !t.need || S.keep[t.need]).map(([k, t]) =>
-    `<button class="seed" data-tea="${k}"><img src="${t.top}" alt=""><div><b>${t.name}</b></div></button>`).join(''));
+const TEA_ADD = { honey: { name: 'Mật ong', img: ITEM_IMG.tea_honey }, lime: { name: 'Chanh', img: ITEM_IMG.tea_lime } };
+const teaOpen = k => !TEA_KINDS[k].need || S.keep[TEA_KINDS[k].need] || S.harvested[TEA_KINDS[k].need];
+function teaKind() {   // at Christmas the cup is cocoa unless another tea was brewed this season
+  if (window.xmasView && !S.teaX) return 'cocoa';
+  const k = S.teaKind; return TEA_KINDS[k] && (k !== 'cocoa' || window.xmasView) ? k : 'daisy';
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tea]'); if (!b) return; e.stopPropagation(); closeNote(); brewTea(b.dataset.tea); }, true);
-function brewTea(k) {
-  S.tea = true; S.teaKind = k; save(); applyTea(); SFX.water(); toast(TEA_KINDS[k].say, 2400);
+const teaAdds = k => (Array.isArray(S.teaAdd) ? S.teaAdd : []).filter(a => TEA_ADD[a] && k !== 'sam' && k !== 'cocoa');
+function brewTea(k, adds) {
+  S.tea = true; S.teaKind = k; S.teaAdd = adds || []; S.teaX = window.xmasView && k !== 'cocoa' ? 1 : 0; save(); applyTea(); SFX.water(); toast(TEA_KINDS[k].say, 2400);
+  bump($('#p-tea'), 'press');
   setTimeout(() => { SFX.purr(); zzzT = -2; catSit(6); }, 1800);
 }
 let breathTimers = [];
 function drinkTea() {
-  const html = `<div class="breath"><div class="cupv"><img id="tea-top" src="${window.xmasView ? ITEM_IMG.cocoa_top : (TEA_KINDS[S.teaKind] || TEA_KINDS.daisy).top}" alt=""><img class="dot" src="{{PROP_steam_a}}" alt=""></div><p id="breath-text">${window.xmasView ? 'Hơi ấm của cốc ca cao lan qua lòng bàn tay, thơm mùi sô-cô-la và quế. Hít một hơi thật sâu, thở ra thật chậm...' : 'Làn khói mỏng mang theo hương trà thoang thoảng. Hít một hơi thật sâu, thở ra thật chậm...'}</p></div><small>Chạm ra ngoài để dừng</small>`;
+  const k0 = teaKind(), adds = teaAdds(k0);
+  const html = `<div class="breath"><div class="cupv${k0 === 'sam' ? ' tall' : ''}"><img id="tea-top"${k0 === 'bpea' && adds.includes('lime') ? ' style="filter: hue-rotate(55deg) saturate(1.2)"' : ''} src="${TEA_KINDS[k0].top}" alt=""><img class="dot" src="{{PROP_steam_a}}" alt="">${adds.map(a => `<img class="add ${a}" src="${TEA_ADD[a].img}" alt="">`).join('')}</div><p id="breath-text">${k0 === 'sam' ? 'Ly nước sâm mát lạnh thơm mùi mía, đá kêu lanh canh. Hít một hơi thật sâu, thở ra thật chậm...' : k0 === 'cocoa' ? 'Hơi ấm của cốc ca cao lan qua lòng bàn tay, thơm mùi sô-cô-la và quế. Hít một hơi thật sâu, thở ra thật chậm...' : 'Làn khói mỏng mang theo hương trà thoang thoảng. Hít một hơi thật sâu, thở ra thật chậm...'}</p></div><small>Chạm ra ngoài để dừng</small>`;
   openPanel(html); onNoteClose = () => breathTimers.forEach(clearTimeout); SFX.chime(0.15);   // Vi 27/11: every touch has its own sound
   const steps = []; let t = 1800;
   for (let k = 0; k < 3; k++) {
@@ -1640,9 +1651,6 @@ function drinkTea() {
     if (text.startsWith('Hít')) SFX.chime(0.07); else if (text.startsWith('Cảm ơn')) SFX.sparkle();
     p.textContent = text; d.style.transitionDuration = text.startsWith('Thở') ? '6s' : '4s'; d.style.transform = `scale(${sc})`;
   }, at));
-  if (!window.xmasView && S.teaKind === 'bpea') breathTimers.push(setTimeout(() => {   // a squeeze of lime turns the blue tea violet
-    const im = $('#tea-top'); if (!im) return; im.style.transition = 'filter 3s'; im.style.filter = 'hue-rotate(55deg) saturate(1.2)'; toast('Vắt chút chanh, trà đậu biếc chuyển sang tím 💜', 2800); SFX.sparkle();
-  }, 7800));
   breathTimers.push(setTimeout(() => { S.tea = false; save(); applyTea(); }, t));
   setTimeout(() => dailyMark('tea'), 1500);
 }
@@ -2397,7 +2405,7 @@ function stepFx(dt) {
     }
   }
   if (S.leaf) { ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍂', 318, 893); }
-  if (S.tea && !reduceMotion && Math.random() < dt * 5)
+  if (S.tea && !reduceMotion && teaKind() !== 'sam' && Math.random() < dt * 5)
     spawn({ kind: 'smoke', x: rnd(455, 485), y: 1046, vx: rnd(-2, 2), vy: rnd(-22, -15), life: rnd(2, 3), t: 0, ph: rnd(0, 6) });
   // candle flame: a soft flickering halo
   if (S.weather === 'night' && started && !(window.tetView || window.xmasView) && nextOldLetter() !== null) {
@@ -2626,9 +2634,7 @@ function act(id) {
       if (S.incense) { SFX.match(); toast('Nến cháy 25 phút: cùng ngồi làm việc, học bài nhé 🕯️ Chạm lần nữa để tắt', 3600); } else SFX.click(); break;
     case 'book': showNote(); break;
     case 'tea':
-      if (S.tea) { toast(window.xmasView ? 'Cốc ca cao vẫn còn ấm trên bàn, chạm vào để nhấp một ngụm nhé ☕' : 'Tách trà vẫn còn ấm trên bàn, chạm vào để nhấp một ngụm nhé 🍵', 2800); SFX.click(); break; }
-      if (!window.xmasView && (S.keep.bpea || S.keep.jasmine || S.keep.sea_ginger)) { openTeaPicker(); break; }
-      brewTea('daisy'); break;
+      openTea(); break;
     case 'cup': drinkTea(); break;
     case 'lantern': S.lantern = !S.lantern; if (S.lantern) S.litOnce = 1; if (S.lantern) allGardens().forEach(g => { g.light = 1; }); save(); applyLantern();
       if (S.lantern) { SFX.match(); growthCheck(); } else SFX.click(); break;

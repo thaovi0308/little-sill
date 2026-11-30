@@ -54,28 +54,28 @@ dst.textContent = `#decobtn { position: absolute; left: 3.2%; top: calc(2.6% + 7
     border: 1.5px solid var(--paper-line); background: var(--paper); box-shadow: 0 2px 6px rgba(60,35,20,.25); font-size: clamp(13px, calc(2.3 * var(--vh, 1vh)), 20px); padding: 0; }
   #decocatch { position: absolute; left: 0; right: 0; top: 8.5%; bottom: 0; z-index: 7; display: none; }
   #decocatch.show { display: block; }
-  #decoui { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; z-index: 8; display: flex; flex-direction: column; box-sizing: border-box; padding: 1.6% 3% 1.6%;
+  :is(#decoui, #teaui) { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; z-index: 8; display: flex; flex-direction: column; box-sizing: border-box; padding: 1.6% 3% 1.6%;
     background: var(--paper); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 26px rgba(40,25,15,.32); color: var(--ink); font-size: clamp(12px, calc(1.75 * var(--vh, 1vh)), 16px);
     transform: translateY(104%); visibility: hidden; transition: transform .38s cubic-bezier(.2,.8,.2,1), visibility 0s .38s; }
-  #decoui.show { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.2,.8,.2,1); }
-  #decoui button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
-  #decoui .dh { display: flex; align-items: center; gap: .5em; flex: none; min-height: 2.1em; }
-  #decoui .dh b { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #decoui .dh button { border-radius: 999px; padding: .35em .95em; font-weight: 700; }
-  #decoui .du { background: rgba(120,90,60,.12); } #decoui .du[hidden] { display: none; }
-  #decoui .dx { background: #d9a55a; color: #fffaf0; }
-  #decoui .di { flex: 1; min-height: 0; display: flex; gap: 2.2%; overflow-x: auto; overflow-y: hidden; padding: .5em 3px; scrollbar-width: none; justify-content: safe center; }
-  #decoui .di::-webkit-scrollbar { display: none; }
-  #decoui .di button { flex: 0 0 auto; width: 14.4%; min-width: 52px; border-radius: 14px; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(120,90,60,.14); padding: .3em; display: flex; align-items: center; justify-content: center; }
-  #decoui .di.few button { width: 21%; }
-  #decoui .di button.on { box-shadow: inset 0 0 0 2.5px #d9a55a; background: #fffdf6; }
-  #decoui .di img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
-  #decoui .di i { width: 1.9em; height: 1.9em; border-radius: 50%; border: 2px solid rgba(120,90,60,.45); box-sizing: border-box; background: linear-gradient(to top right, transparent 47%, rgba(120,90,60,.45) 47% 53%, transparent 53%); }
-  #decoui .dt { flex: none; display: flex; justify-content: space-around; border-top: 1px dashed rgba(120,90,60,.28); padding-top: .4em; }
-  #decoui .dt button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1em; opacity: .6; border-radius: 12px; padding: .15em 0; min-width: 0; }
-  #decoui .dt button.on { opacity: 1; background: rgba(217,165,90,.2); }
-  #decoui .dt img { height: 1.9em; max-width: 90%; object-fit: contain; } #decoui .dt em { font-style: normal; font-size: 1.35em; line-height: 1.4; }
-  #decoui .dt span { font-size: .78em; font-weight: 600; white-space: nowrap; }
+  :is(#decoui, #teaui).show { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.2,.8,.2,1); }
+  :is(#decoui, #teaui) button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  :is(#decoui, #teaui) .dh { display: flex; align-items: center; gap: .5em; flex: none; min-height: 2.1em; }
+  :is(#decoui, #teaui) .dh b { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#decoui, #teaui) .dh button { border-radius: 999px; padding: .35em .95em; font-weight: 700; }
+  :is(#decoui, #teaui) .du { background: rgba(120,90,60,.12); } :is(#decoui, #teaui) .du[hidden] { display: none; }
+  :is(#decoui, #teaui) .dx { background: #d9a55a; color: #fffaf0; }
+  :is(#decoui, #teaui) .di { flex: 1; min-height: 0; display: flex; gap: 2.2%; overflow-x: auto; overflow-y: hidden; padding: .5em 3px; scrollbar-width: none; justify-content: safe center; }
+  :is(#decoui, #teaui) .di::-webkit-scrollbar { display: none; }
+  :is(#decoui, #teaui) .di button { flex: 0 0 auto; width: 14.4%; min-width: 52px; border-radius: 14px; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(120,90,60,.14); padding: .3em; display: flex; align-items: center; justify-content: center; }
+  :is(#decoui, #teaui) .di.few button { width: 21%; }
+  :is(#decoui, #teaui) .di button.on { box-shadow: inset 0 0 0 2.5px #d9a55a; background: #fffdf6; }
+  :is(#decoui, #teaui) .di img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  :is(#decoui, #teaui) .di i { width: 1.9em; height: 1.9em; border-radius: 50%; border: 2px solid rgba(120,90,60,.45); box-sizing: border-box; background: linear-gradient(to top right, transparent 47%, rgba(120,90,60,.45) 47% 53%, transparent 53%); }
+  :is(#decoui, #teaui) .dt { flex: none; display: flex; justify-content: space-around; border-top: 1px dashed rgba(120,90,60,.28); padding-top: .4em; }
+  :is(#decoui, #teaui) .dt button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1em; opacity: .6; border-radius: 12px; padding: .15em 0; min-width: 0; }
+  :is(#decoui, #teaui) .dt button.on { opacity: 1; background: rgba(217,165,90,.2); }
+  :is(#decoui, #teaui) .dt img { height: 1.9em; max-width: 90%; object-fit: contain; } :is(#decoui, #teaui) .dt em { font-style: normal; font-size: 1.35em; line-height: 1.4; }
+  :is(#decoui, #teaui) .dt span { font-size: .78em; font-weight: 600; white-space: nowrap; }
   #stage.decoing > #mute, #stage.decoing > #mapbtn, #stage.decoing > #todaybtn, #stage.decoing > #decobtn, #stage.decoing > #kitbtn, #stage.decoing > #vbub, #stage.decoing > #dj, #stage.decoing > .ring { visibility: hidden; }
   .fv-in { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1.5px solid var(--paper-line); padding: .45em .6em; font: inherit; font-size: .85em; background: #fffdf7; color: var(--ink); margin: .15em 0 .4em; }
   .fv-msg { font-family: "Patrick Hand", cursive; font-size: 1.15em; line-height: 1.35; background: #fffaf0; border-radius: 10px; padding: .6em .8em; margin: .5em 0; box-shadow: inset 0 0 0 1px var(--paper-line); }
@@ -138,7 +138,7 @@ function closeDecor() {
   dui.classList.remove('show'); dcatch.classList.remove('show'); stage.classList.remove('decoing'); SFX.paper();
 }
 dui.addEventListener('click', e => e.stopPropagation());
-dcatch.addEventListener('click', e => { e.stopPropagation(); closeDecor(); });
+dcatch.addEventListener('click', e => { e.stopPropagation(); closeDecor(); if (typeof closeTea === 'function') closeTea(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDecor(); });
 const _outsideOpenD = outsideOpen; outsideOpen = function () { return _outsideOpenD() || dui.classList.contains('show'); };   // letters wait until the tray is closed
 decoBtn.addEventListener('click', e => { e.stopPropagation(); SFX.click(); openDecor(); });
