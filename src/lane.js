@@ -203,7 +203,8 @@ const FOCUS_MIN = [15, 25, 45], FOCUS_REST = { 15: 3, 25: 5, 45: 10 };
 function focusMs() { return (S.focusMin || 25) * 60e3; }
 S.focus = S.focus || { min: 25, todo: [] };
 const MIX = [['rain', '🌧️ Mưa rơi'], ['night', '🦗 Dế kêu đêm'], ['day', '🍃 Gió lá ban ngày'], ['piano', '🎹 Piano khe khẽ'], ['purr', '🐈 Bánh Quy gừ gừ']];
-S.mix = Object.assign({ rain: 0, night: 0, day: 0, piano: 0, purr: 0 }, S.mix || {});
+S.mix = { rain: 0, night: 0, day: 0, piano: 0, purr: 0 };   // starts silent on every visit: a remembered rain layer played under every weather (Vi 30/11)
+const MIX_OFF = 'Tắt hết bảng trộn';
 const mixG = {};
 let mixBus = null;
 function mixEnsure(k) {
@@ -215,8 +216,7 @@ function mixEnsure(k) {
   if (bedOf) {
     const startBed = () => { if (!BUF[bedOf]) return false; const b = AC.createBufferSource(); b.buffer = BUF[bedOf]; b.loop = true; chain(b, gain(k === 'rain' ? 1.1 : 0.6), g); b.start(0, Math.random() * BUF[bedOf].duration); return true; };
     if (!startBed()) {
-      if (k === 'rain') loopNoise('pink', chain(filt('highpass', 450), filt('lowpass', 3200), gain(0.5), g));
-      else { const iv = setInterval(() => { if (startBed()) clearInterval(iv); }, 1500); }
+      const iv = setInterval(() => { if (startBed()) clearInterval(iv); }, 1500);
     }
   }
   if (k === 'purr') {   // a low rumble at ~26 Hz with slow breathing
@@ -248,15 +248,17 @@ function bindMixer() {
 }
 function openMixer(back) {
   openPanel(`<h3>Bảng trộn âm thanh</h3><small style="margin:0 0 .6em">Kéo để trộn tiếng mưa, dế, gió, piano và tiếng Bánh Quy gừ gừ, nghe được cả khi trời đang nắng</small>${mixerHtml()}
+    <button class="reply" id="mx-off" style="text-align:center">${MIX_OFF}</button>
     <button class="reply" id="mx-back" style="text-align:center">${back === 'focus' ? '‹ Về Góc tập trung' : '‹ Về Âm thanh'}</button>`, true);
   bindMixer();
+  $('#mx-off').addEventListener('click', e => { e.stopPropagation(); MIX.forEach(([k]) => { S.mix[k] = 0; if (mixG[k]) mixApply(k); const el = $('#mx-' + k); if (el) el.value = 0; }); save(); SFX.click(); });
   $('#mx-back').addEventListener('click', e => { e.stopPropagation(); back === 'focus' ? openFocus() : openSound(); });
   $('#note').addEventListener('click', e => e.stopPropagation(), { once: true });
 }
 const _openSoundMix = openSound;
 openSound = function () {
   _openSoundMix();
-  const b = document.createElement('button'); b.className = 'reply'; b.id = 'v-mixer'; b.textContent = '🎚️ Bảng trộn âm thanh';
+  const b = document.createElement('button'); b.className = 'reply'; b.id = 'v-mixer'; b.textContent = MIX.some(([k]) => S.mix[k] > 0) ? '🎚️ Bảng trộn âm thanh · đang bật' : '🎚️ Bảng trộn âm thanh';
   const v = $('#v-music'); (v ? v.closest('label') : $('#v-mute')).after(b);
   b.addEventListener('click', e => { e.stopPropagation(); openMixer('sound'); });
 };

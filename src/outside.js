@@ -4,7 +4,7 @@ S.born = S.born || Date.now();
 S.story.minh = S.story.minh || 0;
 S.seedsGot = S.seedsGot || {};
 S.shop = Object.assign({ visited: 0, helpDay: '', helpN: 0, pots: null, potsDay: '', chat: 0 }, S.shop || {});
-S.radioCh = S.radioCh || 'fm';
+S.radioCh = 'fm';   // the rain cassette plays only after the player puts it in; a remembered one sounded like real rain (Vi 30/11)
 const dayN = () => (Date.now() - S.born) / (24 * HOUR);
 const forceMap = /[?&]hem\b/.test(location.search);   // testing: ?hem opens the alley map at once
 function mapOpen() { return forceMap || (S.story.flower || 0) >= 2 || dayN() >= 1 || S.story.minh > 0; }

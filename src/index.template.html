@@ -924,10 +924,13 @@ function initAudio() {
   amb.sunset = gain(0); amb.sunset.connect(ambBus);
   loadSamples(() => {
     // recorded beds (Mixkit free SFX): rain only in the rain, distant crickets at night, leaves in the breeze by day
-    const bed = (name, dest, v) => { if (!BUF[name]) return false; const b = AC.createBufferSource(); b.buffer = BUF[name]; b.loop = true;
-      chain(b, gain(v), dest); b.start(0, Math.random() * BUF[name].duration); return true; };
+    const bed = (name, dest, v, ...fx) => { if (!BUF[name]) return false; const b = AC.createBufferSource(); b.buffer = BUF[name]; b.loop = true;
+      chain(b, ...fx, gain(v), dest); b.start(0, Math.random() * BUF[name].duration); return true; };
     if (bed('amb_rain', amb.rain, 1.1)) rainSynth.gain.setTargetAtTime(0, AC.currentTime, 0.5);
-    bed('amb_night', amb.night, 0.5); bed('amb_day', amb.sunset, 0.35);
+    // the leaves recording is wide-band noise and sounded like rain (Vi 30/11): only a soft, low breath of wind stays under the sparrows;
+    // at night only the cricket band, without the rumble of the recording
+    bed('amb_night', amb.night, 0.5, filt('highpass', 2200), filt('highpass', 2200), filt('lowpass', 7000));
+    bed('amb_day', amb.sunset, 0.14, filt('highpass', 120), filt('lowpass', 420), filt('lowpass', 420));
   });
 
   radioVol = gain(S.volRadio); radioVol.connect(master);
