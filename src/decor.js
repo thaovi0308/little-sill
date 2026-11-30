@@ -52,10 +52,31 @@ setWeather = function () { const r = _setWeatherDeco.apply(this, arguments); app
 const dst = document.createElement('style');
 dst.textContent = `#decobtn { position: absolute; left: 3.2%; top: calc(2.6% + 7.6%); width: 11%; aspect-ratio: 126 / 97; border-radius: 30%; z-index: 5; cursor: pointer;
     border: 1.5px solid var(--paper-line); background: var(--paper); box-shadow: 0 2px 6px rgba(60,35,20,.25); font-size: clamp(13px, calc(2.3 * var(--vh, 1vh)), 20px); padding: 0; }
-  .deco-row { display: flex; flex-wrap: wrap; gap: .45em; margin: .2em 0 .5em; }
-  .deco-pick { border: 0; background: rgba(255,255,255,.55); border-radius: 12px; padding: .35em .5em; cursor: pointer; font: inherit; font-size: .78em; color: var(--ink); min-width: 4.4em; }
-  .deco-pick.on { box-shadow: 0 0 0 2px #d9a55a; }
-  .deco-pick img { height: 3.6em; width: auto; display: block; margin: 0 auto .2em; }
+  #decocatch { position: absolute; left: 0; right: 0; top: 8.5%; bottom: 0; z-index: 7; display: none; }
+  #decocatch.show { display: block; }
+  #decoui { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; z-index: 8; display: flex; flex-direction: column; box-sizing: border-box; padding: 1.6% 3% 1.6%;
+    background: var(--paper); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 26px rgba(40,25,15,.32); color: var(--ink); font-size: clamp(12px, calc(1.75 * var(--vh, 1vh)), 16px);
+    transform: translateY(104%); visibility: hidden; transition: transform .38s cubic-bezier(.2,.8,.2,1), visibility 0s .38s; }
+  #decoui.show { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.2,.8,.2,1); }
+  #decoui button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  #decoui .dh { display: flex; align-items: center; gap: .5em; flex: none; min-height: 2.1em; }
+  #decoui .dh b { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #decoui .dh button { border-radius: 999px; padding: .35em .95em; font-weight: 700; }
+  #decoui .du { background: rgba(120,90,60,.12); } #decoui .du[hidden] { display: none; }
+  #decoui .dx { background: #d9a55a; color: #fffaf0; }
+  #decoui .di { flex: 1; min-height: 0; display: flex; gap: 2.2%; overflow-x: auto; overflow-y: hidden; padding: .5em 3px; scrollbar-width: none; justify-content: safe center; }
+  #decoui .di::-webkit-scrollbar { display: none; }
+  #decoui .di button { flex: 0 0 auto; width: 14.4%; min-width: 52px; border-radius: 14px; background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(120,90,60,.14); padding: .3em; display: flex; align-items: center; justify-content: center; }
+  #decoui .di.few button { width: 21%; }
+  #decoui .di button.on { box-shadow: inset 0 0 0 2.5px #d9a55a; background: #fffdf6; }
+  #decoui .di img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  #decoui .di i { width: 1.9em; height: 1.9em; border-radius: 50%; border: 2px solid rgba(120,90,60,.45); box-sizing: border-box; background: linear-gradient(to top right, transparent 47%, rgba(120,90,60,.45) 47% 53%, transparent 53%); }
+  #decoui .dt { flex: none; display: flex; justify-content: space-around; border-top: 1px dashed rgba(120,90,60,.28); padding-top: .4em; }
+  #decoui .dt button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1em; opacity: .6; border-radius: 12px; padding: .15em 0; min-width: 0; }
+  #decoui .dt button.on { opacity: 1; background: rgba(217,165,90,.2); }
+  #decoui .dt img { height: 1.9em; max-width: 90%; object-fit: contain; } #decoui .dt em { font-style: normal; font-size: 1.35em; line-height: 1.4; }
+  #decoui .dt span { font-size: .78em; font-weight: 600; white-space: nowrap; }
+  #stage.decoing > #mute, #stage.decoing > #mapbtn, #stage.decoing > #todaybtn, #stage.decoing > #decobtn, #stage.decoing > #kitbtn, #stage.decoing > #vbub, #stage.decoing > #dj, #stage.decoing > .ring { visibility: hidden; }
   .fv-in { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1.5px solid var(--paper-line); padding: .45em .6em; font: inherit; font-size: .85em; background: #fffdf7; color: var(--ink); margin: .15em 0 .4em; }
   .fv-msg { font-family: "Patrick Hand", cursive; font-size: 1.15em; line-height: 1.35; background: #fffaf0; border-radius: 10px; padding: .6em .8em; margin: .5em 0; box-shadow: inset 0 0 0 1px var(--paper-line); }
   .fv-list button { display: block; width: 100%; }`;
@@ -64,35 +85,62 @@ const decoBtn = document.createElement('button'); decoBtn.id = 'decobtn'; decoBt
 $('#todaybtn').after(decoBtn);
 function applyDecoBtn() { decoBtn.style.display = S.welcomed ? '' : 'none'; }
 
-function openDecor() {
-  const chimes = Object.entries(CHIMES).filter(([, c]) => !c.need || S.keep[c.need]);
-  const sect = (slot, title, entries, cur, img) => `<h4>${title}</h4><div class="deco-row">` +
-    (slot === 'chime' ? '' : `<button class="deco-pick${!cur ? ' on' : ''}" data-slot="${slot}" data-k="">Không</button>`) +
-    entries.map(([k, it]) => `<button class="deco-pick${cur === k ? ' on' : ''}" data-slot="${slot}" data-k="${k}" aria-label="${esc(it.name)}"><img src="${img(it)}" alt="">${esc(it.name)}</button>`).join('') + '</div>';
-  let html = `<h3>Trang trí</h3><small style="margin:0 0 .6em">Đổi đồ trang trí cho khung cửa sổ, đổi lúc nào cũng được 🌿</small>`;
-  html += sect('chime', '🎐 Chuông gió', chimes, S.chimeType, c => c.src);
+// Vi 30/11: a tray at the bottom instead of a paper over everything; the room stays in full view and every tap shows at once.
+// One tab per slot, pictures only, the chosen piece's name in the caption; the weather buttons stay live (the bulbs light up at night).
+const DTRAY = { chime: 'Chuông gió', curtain: 'Rèm', garland: 'Dây treo', cat: 'Bánh Quy', album: 'Album' };
+const dcatch = document.createElement('div'); dcatch.id = 'decocatch';
+const dui = document.createElement('div'); dui.id = 'decoui'; dui.setAttribute('role', 'dialog'); dui.setAttribute('aria-label', 'Trang trí');
+$('#todaybtn').after(dcatch, dui);
+let dTab = 'chime', dBefore = null, dScroll = {};
+function decoSlots() {
+  const out = [{ slot: 'chime', cur: S.chimeType, items: Object.entries(CHIMES).filter(([, c]) => !c.need || S.keep[c.need]).map(([k, c]) => [k, c.name, c.src, c.tint]) }];
   for (const slot of ['curtain', 'garland', 'cat']) {
-    const items = Object.entries(DECOR[slot].items);
-    if (items.length) html += sect(slot, DECOR[slot].label, items, S.decor[slot], it => it.l || it.src);
+    const items = Object.entries(DECOR[slot].items).map(([k, it]) => [k, it.name, it.l || it.src]);
+    if (items.length) out.push({ slot, cur: S.decor[slot] || '', items: [['', 'Để trống', ''], ...items] });
   }
-  if (typeof AL_STYLES !== 'undefined' && (S.keep.album_book || ALBUM_TEST)) {   // the year-end album's cover (album.js)
-    const cur = alStyle() === AL_STYLES.green ? 'green' : 'moss';
-    html += `<h4>📔 Album cuối năm</h4><div class="deco-row">` + Object.entries(AL_STYLES).filter(([, a]) => ITEM_IMG[a.cover]).map(([k, a]) =>
-      `<button class="deco-pick${cur === k ? ' on' : ''}" data-slot="album" data-k="${k}" aria-label="${esc(a.name)}"><img src="${ITEM_IMG[a.cover]}" alt="">${esc(a.name)}</button>`).join('') + '</div>';
-  }
-  html += `<button class="reply" id="fv-open" style="text-align:center">🪟 Ghé bệ cửa bạn bè</button><small>Chạm ra ngoài để đóng</small>`;
-  openPanel(html);
-  document.querySelectorAll('#note .deco-pick').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation(); const slot = b.dataset.slot, k = b.dataset.k;
-    if (slot === 'album') { S.albumStyle = k; save(); SFX.paper(); openDecor(); return; }
-    if (slot === 'chime') { S.chimeType = k; save(); applyChime(); pushChime(150); if (typeof placeThread === 'function' && S.qx) placeThread(); }
-    else { S.decor[slot] = k || null; save(); applyDecor(); if (slot === 'cat') { applyCatAcc(); if (k) { SFX.purr(); hearts(); } } else SFX.paper(); }
-    openDecor();
-  }));
-  $('#fv-open').addEventListener('click', e => { e.stopPropagation(); openFriends(); });
-  $('#note').addEventListener('click', e => e.stopPropagation(), { once: true });
-  SFX.paper();
+  if (typeof AL_STYLES !== 'undefined' && (S.keep.album_book || ALBUM_TEST))   // the year-end album's cover (album.js)
+    out.push({ slot: 'album', cur: alStyle() === AL_STYLES.green ? 'green' : 'moss', items: Object.entries(AL_STYLES).filter(([, a]) => ITEM_IMG[a.cover]).map(([k, a]) => [k, a.name, ITEM_IMG[a.cover]]) });
+  return out;
 }
+const decoSnap = () => JSON.stringify([S.chimeType, S.decor.curtain || null, S.decor.garland || null, S.decor.cat || null, S.albumStyle || null]);
+function decoSet(slot, k) {
+  if (slot === 'album') { S.albumStyle = k; save(); SFX.paper(); }
+  else if (slot === 'chime') { S.chimeType = k; save(); applyChime(); pushChime(150); if (typeof placeThread === 'function' && S.qx) placeThread(); }
+  else { S.decor[slot] = k || null; save(); applyDecor(); if (slot === 'cat') { catSit(20); applyCatAcc(); if (k) { SFX.purr(); hearts(); } } else SFX.paper(); }
+}
+function drawDecoTray() {
+  const slots = decoSlots(), t = slots.find(x => x.slot === dTab) || slots[0]; dTab = t.slot;
+  const now = t.items.find(([k]) => k === t.cur) || t.items[0], pic = x => { const it = x.items.find(([k, , src]) => k === x.cur && src) || x.items.find(y => y[2]); return `<img src="${it[2]}" alt=""${it[3] ? ` style="filter:${it[3]}"` : ''}>`; };
+  dui.innerHTML = `<div class="dh"><b>${esc(now[1])}</b><button class="du"${decoSnap() === dBefore ? ' hidden' : ''}>${'Hoàn tác'}</button><button class="dx">${'Xong'}</button></div>
+    <div class="di${t.items.length < 5 ? ' few' : ''}">${t.items.map(([k, n, src, tint]) => `<button class="${k === t.cur ? 'on' : ''}" data-k="${k}" aria-label="${esc(n)}" title="${esc(n)}">${src ? `<img src="${src}" alt=""${tint ? ` style="filter:${tint}"` : ''}>` : '<i></i>'}</button>`).join('')}</div>
+    <div class="dt">${slots.map(x => `<button class="${x.slot === dTab ? 'on' : ''}" data-tab="${x.slot}">${pic(x)}<span>${DTRAY[x.slot]}</span></button>`).join('')}<button data-tab="friends"><em>🪟</em><span>${'Bạn bè'}</span></button></div>`;
+  const row = dui.querySelector('.di'); row.scrollLeft = dScroll[dTab] || 0;
+  row.addEventListener('scroll', () => { dScroll[dTab] = row.scrollLeft; });
+  row.addEventListener('wheel', e => { if (row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY || e.deltaX; e.preventDefault(); } }, { passive: false });
+  row.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { decoSet(dTab, b.dataset.k); drawDecoTray(); }));
+  dui.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.tab === 'friends') { closeDecor(); openFriends(); return; }
+    dTab = b.dataset.tab; SFX.click(); if (dTab === 'cat') catSit(20); drawDecoTray();
+  }));
+  dui.querySelector('.dx').addEventListener('click', closeDecor);
+  dui.querySelector('.du').addEventListener('click', () => {
+    const [c, cu, g, k, al] = JSON.parse(dBefore); const catWas = S.decor.cat || null;
+    S.chimeType = c; S.decor.curtain = cu; S.decor.garland = g; S.decor.cat = k; if (al) S.albumStyle = al; else delete S.albumStyle;
+    save(); applyChime(); applyDecor(); if (catWas !== k) applyCatAcc(); SFX.paper(); drawDecoTray();
+  });
+}
+function openDecor() {
+  dBefore = decoSnap(); dScroll = {}; drawDecoTray();
+  dui.classList.add('show'); dcatch.classList.add('show'); stage.classList.add('decoing'); SFX.paper();
+}
+function closeDecor() {
+  if (!dui.classList.contains('show')) return;
+  dui.classList.remove('show'); dcatch.classList.remove('show'); stage.classList.remove('decoing'); SFX.paper();
+}
+dui.addEventListener('click', e => e.stopPropagation());
+dcatch.addEventListener('click', e => { e.stopPropagation(); closeDecor(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDecor(); });
+const _outsideOpenD = outsideOpen; outsideOpen = function () { return _outsideOpenD() || dui.classList.contains('show'); };   // letters wait until the tray is closed
 decoBtn.addEventListener('click', e => { e.stopPropagation(); SFX.click(); openDecor(); });
 
 // ---------------------------------------------------------------- mã bệ cửa: the window, its decorations, the plants and a note

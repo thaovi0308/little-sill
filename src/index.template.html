@@ -1498,7 +1498,7 @@ function storyGate(id) {
 }
 // guide review 28/11: a toast that pops up by itself while a letter/panel is open waits until it closes (it covered the paper);
 // feedback for a tap inside the paper (copied, saved…) still shows at once
-const COVER = '#note-wrap.show, #amap.show, #mbox.show, #shop.show, #bks.show';
+const COVER = '#note-wrap.show, #amap.show, #mbox.show, #shop.show, #bks.show, #decoui.show';
 let noteTapAt = 0, toastWait = [];
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#note-wrap, #amap, #mbox, #shop, #bks')) noteTapAt = performance.now(); }, true);
 const covered = () => !!document.querySelector(COVER);
