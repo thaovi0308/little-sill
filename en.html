@@ -1196,22 +1196,44 @@ function radioTick() {
     if (S.radio) fxSpawnNote();
   }
 }
-// "Tần Số Hẻm Hoa Giấy": the late-night DJ (lines by Vi) talks between songs when the radio plays at night
+// "Tần Số Hẻm Hoa Giấy": the radio DJ (26 lines by Vi, work/vi_scripts_dj.md) talks between songs, by weather, hour and season.
+// n = recording number (audio/dj_<n>.mp3 later); lines 22-24 wait for Vi's final wording
 const DJ = {
-  hi: ['Welcome to Bougainvillea Lane Frequency. Out there the streetlights came on long ago. And you... has today been gentle with you?',
-    'If you’re still awake by the window at this hour, don’t worry. Think of this little radio as a friend sitting beside you. Let’s listen to one more song together, then go to sleep.',
-    'The soft crackle of the airwaves sounds so peaceful tonight. Let your shoulders relax, take a sip of warm tea, and let your hurried thoughts drift off with the breeze on the porch.'],
-  talk: ['Tonight’s weather on Bougainvillea Lane: lots of stars, a light breeze through the bougainvillea at the corner, and just enough humidity for a potted fern to stretch. Tomorrow looks like a lovely day to pick up the things left unfinished.',
-    'Late news: the tabby cat downstairs was just recorded taking a four-hour afternoon nap. Residents of the lane are encouraged to learn from this serious commitment to rest.',
-    'A small note from the station: light showers are dropping by tonight. If you spot a little frog hiding under the leaves outside your window, please share a bit of warm light with him.',
-    'Some days we don’t do anything big at all. We just wake up, water a plant, and keep our hearts calm through one long day. That’s already more than enough.',
-    'If you spoiled a drawing today, or left some plan unfinished... that’s okay. Even old clocks sometimes need to pause for a beat to be wound up again.',
-    'Have you noticed? Every lit window at night holds a little story. Thank you for lighting up your corner of the window and making this lane a little warmer.'],
-  bye: ['The clock hands have moved into the most peaceful hours of the night. The station will close our little chat here, and leave the rest to the crickets and your sweet dreams. Good night!',
-    'Wishing you a night without troubled dreams. When you wake up tomorrow, may there be a new flower blooming on your windowsill. Goodbye, and see you again tomorrow night.'],
-  timer: 0, typing: 0, left: [], said: false,
+  lines: [
+    { n: '01', w: 'night', k: 'hi', t: 'Welcome to Bougainvillea Lane Frequency. Out there the streetlights came on long ago. And you... has today been gentle with you?' },
+    { n: '02', w: 'night', k: 'hi', t: 'If you’re still awake by the window at this hour, don’t worry. Think of this little radio as a friend sitting beside you. Let’s listen to one more song together, then go to sleep.' },
+    { n: '03', w: 'night', k: 'hi', t: 'The soft crackle of the airwaves sounds so peaceful tonight. Let your shoulders relax, take a sip of warm tea, and let your hurried thoughts drift off with the breeze on the porch.' },
+    { n: '04', w: 'night', k: '', t: 'Tonight’s weather on Bougainvillea Lane: lots of stars, a light breeze through the bougainvillea at the corner, and just enough humidity for a potted fern to stretch. Tomorrow looks like a lovely day to pick up the things left unfinished.' },
+    { n: '05', w: 'night', k: '', t: 'Late news: the tabby cat downstairs was just recorded taking a four-hour afternoon nap. Residents of the lane are encouraged to learn from this serious commitment to rest.' },
+    { n: '06', w: 'rain', k: '', t: 'A small note from the station: light showers are dropping by tonight. If you spot a little frog hiding under the leaves outside your window, please share a bit of warm light with him.' },
+    { n: '07', w: 'night', k: '', t: 'Some days we don’t do anything big at all. We just wake up, water a plant, and keep our hearts calm through one long day. That’s already more than enough.' },
+    { n: '08', w: 'night', k: '', t: 'If you spoiled a drawing today, or left some plan unfinished... that’s okay. Even old clocks sometimes need to pause for a beat to be wound up again.' },
+    { n: '09', w: 'night', k: '', t: 'Have you noticed? Every lit window at night holds a little story. Thank you for lighting up your corner of the window and making this lane a little warmer.' },
+    { n: '10', w: 'night', k: 'bye', t: 'The clock hands have moved into the most peaceful hours of the night. The station will close our little chat here, and leave the rest to the crickets and your sweet dreams. Good night!' },
+    { n: '11', w: 'night', k: 'bye', t: 'Wishing you a night without troubled dreams. When you wake up tomorrow, may there be a new flower blooming on your windowsill. Goodbye, and see you again tomorrow night.' },
+    { n: '12', w: '', k: 'flo', t: 'Afternoon news from Bougainvillea Lane: word is that Thảo, the florist at the corner, is looking for a fresh sprig of lavender or pothos to bring back her love of gardening. If you grow some on your windowsill, please share with her!' },
+    { n: '13', w: '', k: 'flo', t: 'Evening news from Bougainvillea Lane: word is that Thảo, the florist at the corner, is looking for a fresh sprig of lavender or pothos to bring back her love of gardening. If you grow some on your windowsill, please share with her!' },
+    { n: '14', w: 'sunset', k: 'hi', t: 'Good afternoon, Bougainvillea Lane. The sun has settled on the windowsill, and the potted plants are half asleep too. Come sit down and rest here a while.', ok: h => h >= 11 || h < 5 },
+    { n: '15', w: 'sunset rain', k: '', t: 'If you’ve already tried so hard today, this song is for you. There’s nothing more you need to do. Just listen.' },
+    { n: '16', w: 'rain', k: 'hi', t: 'It’s raining outside, and in here a pot of tea has just turned warm. Whatever isn’t finished yet, let it wait out the rain with us for a bit.' },
+    { n: '17', w: 'rain', k: 'hi', t: 'Rain in the lane always sounds like a whisper. Slow down by one beat, and the sky will clear.' },
+    { n: '18', w: 'sunset', k: 'hi', t: 'Good morning, Bougainvillea Lane. The early sun has just reached the top of the almond tree at the corner. Which plant will you look after first today?', ok: h => h >= 5 && h < 11 },
+    { n: '19', w: 'sunset', k: 'hi', t: 'A new day begins in our little lane. Don’t forget to open the window wide for the morning breeze, and water the green sprouts waiting for you.', ok: h => h >= 5 && h < 11 },
+    { n: '20', w: 'sunset', k: '', t: 'Midday weather: the sun is quite strong in the lane. If you have a delicate plant on the windowsill, draw the curtain a little or move it into the shade for a while.', ok: h => h >= 10 && h < 15 && seasonView() === 'h' },
+    { n: '21', w: 'sunset rain', k: '', t: 'The monsoon wind is passing through the lane, bringing a pleasant chill. It’s the perfect weather to make a cup of hot milk coffee and watch the street slow down.', ok: h => seasonView() === 'w' },
+    { n: '25', w: 'sunset rain night', k: '', t: 'You’ve been sitting by this window for quite a while. Now and then, get up and stretch, have a sip of cool water, and give your eyes a little rest.', ok: h => Date.now() - DJ.since > 25 * 60000 },
+    { n: '26', w: 'sunset rain night', k: '', t: 'Time moves slowly on Bougainvillea Lane, so there’s no need to rush. Just enjoy every peaceful moment, right here and now.' },
+  ],
+  timer: 0, typing: 0, used: [], said: false, since: Date.now(),
 };
-function djOn() { return S.radio && S.weather === 'night'; }
+const djLine = n => DJ.lines.find(l => l.n === n);
+function djPool(kind) { const h = new Date().getHours(); return DJ.lines.filter(l => l.k === kind && l.w.split(' ').includes(S.weather) && (!l.ok || l.ok(h))); }
+function djPick(pool) {   // no repeat until the whole pool has been heard, never the same line twice in a row
+  let p = pool.filter(l => !DJ.used.includes(l.n));
+  if (!p.length) { const last = DJ.used[DJ.used.length - 1]; DJ.used = DJ.used.filter(n => !pool.some(l => l.n === n)); p = pool.filter(l => l.n !== last || pool.length === 1); }
+  return p[Math.floor(Math.random() * p.length)];
+}
+function djOn() { return S.radio && S.radioCh !== 'pine'; }
 function djSay(text) {
   const box = $('#dj'), span = $('#dj span'); clearInterval(DJ.typing); clearTimeout(DJ.hide);
   if (AC) noiseBurst(AC.currentTime, 0.6, 900, 2600, 0.7, 0.05);   // a breath of tape hiss before the voice
@@ -1223,25 +1245,26 @@ function djSay(text) {
 }
 function djStop() { clearTimeout(DJ.timer); clearInterval(DJ.typing); $('#dj').classList.remove('show'); DJ.said = false; }
 function djNext(first) {
-  clearTimeout(DJ.timer); if (S.radioCh === 'pine') { djStop(); return; }
+  clearTimeout(DJ.timer);
   if (!djOn()) { djStop(); return; }
   DJ.timer = setTimeout(() => {
     if (!djOn()) return;
-    const h = new Date().getHours(), late = h >= 23 || h < 4;
+    if (document.hidden || covered()) { djNext(first); return; }   // a letter or the alley is open: wait
+    const h = new Date().getHours(), late = h >= 23 || h < 4, bye = djPool('bye');
     let line;
-    if (first) line = DJ.hi[Math.floor(Math.random() * DJ.hi.length)];
-    else if (late && DJ.said && Math.random() < 0.3) line = DJ.bye[Math.floor(Math.random() * DJ.bye.length)];
-    else if (floNeedsSprig() && Math.random() < 0.5) { line = FLO_HINT.replace('Afternoon news', 'Evening news'); floHinted = Date.now(); }   // keep the florist clue in the night rotation while she waits
-    else { if (!DJ.left.length) DJ.left = DJ.talk.map((_, k) => k).sort(() => Math.random() - 0.5); line = DJ.talk[DJ.left.pop()]; }
-    DJ.said = true; djSay(line);
-    if (!DJ.bye.includes(line)) djNext(false);
-  }, first ? 1800 : rnd(75000, 120000));
+    if (floNeedsSprig() && (Date.now() - floHinted > 10 * 60000 || (!first && Math.random() < 0.3))) { line = djLine(S.weather === 'night' ? '13' : '12'); floHinted = Date.now(); }   // the florist clue while she waits
+    else if (late && !first && DJ.said && bye.length && Math.random() < 0.3) line = djPick(bye);
+    else line = djPick(first ? djPool('hi') : [...djPool(''), ...(S.weather === 'night' ? [] : djPool('hi'))]);
+    if (!line) return;
+    if (!DJ.used.includes(line.n)) DJ.used.push(line.n);
+    DJ.said = true; djSay(line.t);
+    if (line.k !== 'bye') djNext(false);
+  }, first ? 1800 : S.weather === 'night' ? rnd(75000, 120000) : rnd(120000, 180000));
 }
 function setRadio(on) {
   if (on && !S.radioOnce) { S.radioOnce = 1; if (S.story.old === 0) setTimeout(() => { sparrowOn = true; }, 4000); }
-  if (on) floHint();
   S.radio = on; if (on) { allGardens().forEach(g => { if (g.stage < 2) g.music = 1; }); setTimeout(growthCheck, 1500); } save();
-  if (on && S.weather === 'night') djNext(true); else if (!on) djStop();
+  if (on) djNext(true); else djStop();
   $('#p-radio').classList.toggle('on', on);
   if (!AC) return;
   const now = AC.currentTime;
@@ -1300,7 +1323,7 @@ $('#glow').style.background =
 function setWeather(w) {
   if (w === S.weather) return;
   S.weather = w; allGardens().forEach(g => { if (w === 'rain') g.rain = 1; if (w === 'sunset') g.sun = 1; }); save(); applyLook(); setAmbience(w); setTimeout(growthCheck, 1500);
-  if (S.radio && w === 'night') djNext(true); else if (w !== 'night') djStop();
+  djStop(); if (S.radio) djNext(true);
   if (typeof applyTT === 'function') setTimeout(applyTT, 600);
   applyLighthouse(); applyShop();
   sky.wind = 0; toast({ rain: 'Rain', sunset: 'Sunny afternoon', night: 'Night' }[w]);
@@ -2022,11 +2045,6 @@ function floChapter() {
 }
 function floNeedsSprig() { return floWaiting() && !(S.keep.lavender > 0 || S.keep.pothos > 0); }
 let floHinted = 0;
-const FLO_HINT = 'Afternoon news from Bougainvillea Lane: word is that Thảo, the florist at the corner, is looking for a fresh sprig of lavender or pothos to bring back her love of gardening. If you grow some on your windowsill, please share with her!';
-function floHint() {
-  if (!floNeedsSprig() || Date.now() - floHinted < 10 * 60000) return;
-  floHinted = Date.now(); setTimeout(() => djSay(FLO_HINT), 2600);
-}
 function floWaiting() { const st = S.story; return st.flower === 1 && !st.flowerSent; }
 let floRang = -1;
 function applyBag() {
@@ -2641,7 +2659,7 @@ function act(id) {
     case 'radio': bump($('#p-radio'));
       if (S.keep.k_cassette && S.radio && S.radioCh !== 'pine') { setChannel('pine'); break; }
       if (S.radio && S.radioCh === 'pine') { setRadio(false); setChannel('fm', true); toast('Turn off radio', 2000); break; }
-      setRadio(!S.radio); toast(S.radio ? (S.weather === 'night' ? 'Bougainvillea Lane Frequency · 94.2 FM 📻' : 'Radio 94.2 FM 📻 (a DJ chats at night)') : 'Turn off radio', 2600); break;
+      setRadio(!S.radio); toast(S.radio ? 'Bougainvillea Lane Frequency · 94.2 FM 📻' : 'Turn off radio', 2600); break;
     case 'incense': openFocus(); break;
     case 'incense-old': S.incense = !S.incense; if (S.incense) S.litOnce = 1; S.candleAt = S.incense ? Date.now() : 0; save(); applyCandle(); if (S.incense) setTimeout(() => sayAt(HITS.incense.box, flavor('candle')), 2600);
       if (S.incense) { SFX.match(); toast('The candle burns for 25 minutes: let’s work or study together 🕯️ Tap again to put it out', 3600); } else SFX.click(); break;
@@ -3151,7 +3169,7 @@ function enterShop() {
 function leaveShop() {
   const fade = $('#fade'); fade.classList.add('on'); footsteps();
   setTimeout(() => { $('#shop').classList.remove('show'); $('#shop-say').classList.remove('show'); shopAudio(false); fade.classList.remove('on'); applyMapBtn();
-    if (S.radio && S.weather === 'night') djNext(true); }, 420);
+    if (S.radio) djNext(true); }, 420);
 }
 function waterShopPot(i) {
   const left = shopPotsToday(); if (S.shop.helpDay === dayKey() || !left.includes(i)) { shopSay(SHOP.chat[S.shop.chat++ % SHOP.chat.length]); return; }
@@ -3278,7 +3296,7 @@ function setChannel(ch, quiet) {
   if (AC) noiseBurst(AC.currentTime, 0.4, 900, 2600, 0.6, 0.1);
   pineBed(S.radio && ch === 'pine');
   if (ch === 'pine') { djStop(); if (!quiet) toast('📼 The “Pine Hill Wind” cassette: rain falling on a pine forest', 3200); }
-  else if (S.radio) { if (S.weather === 'night') djNext(true); if (!quiet) toast('Bougainvillea Lane Frequency · 94.2 FM 📻', 2400); }
+  else if (S.radio) { djNext(true); if (!quiet) toast('Bougainvillea Lane Frequency · 94.2 FM 📻', 2400); }
   setTimeout(() => applyMapBtn(), 300);
 }
 const _setRadioBase = setRadio;
@@ -3436,7 +3454,7 @@ function enterBk() {
 function leaveBk() {
   const fade = $('#fade'); fade.classList.add('on'); footsteps();
   setTimeout(() => { $('#bks').classList.remove('show'); $('#bks-say').classList.remove('show'); bkAudio(false); fade.classList.remove('on'); applyMapBtn(); applyBkBook();
-    if (S.radio && S.weather === 'night') djNext(true); }, 420);
+    if (S.radio) djNext(true); }, 420);
 }
 $('#bks').addEventListener('click', e => {
   e.stopPropagation();

@@ -322,7 +322,7 @@ function enterShop() {
 function leaveShop() {
   const fade = $('#fade'); fade.classList.add('on'); footsteps();
   setTimeout(() => { $('#shop').classList.remove('show'); $('#shop-say').classList.remove('show'); shopAudio(false); fade.classList.remove('on'); applyMapBtn();
-    if (S.radio && S.weather === 'night') djNext(true); }, 420);
+    if (S.radio) djNext(true); }, 420);
 }
 function waterShopPot(i) {
   const left = shopPotsToday(); if (S.shop.helpDay === dayKey() || !left.includes(i)) { shopSay(SHOP.chat[S.shop.chat++ % SHOP.chat.length]); return; }
@@ -449,7 +449,7 @@ function setChannel(ch, quiet) {
   if (AC) noiseBurst(AC.currentTime, 0.4, 900, 2600, 0.6, 0.1);
   pineBed(S.radio && ch === 'pine');
   if (ch === 'pine') { djStop(); if (!quiet) toast('📼 Băng cassette “Gió Đồi Thông”: mưa rơi trên rừng thông', 3200); }
-  else if (S.radio) { if (S.weather === 'night') djNext(true); if (!quiet) toast('Tần Số Hẻm Hoa Giấy · 94.2 FM 📻', 2400); }
+  else if (S.radio) { djNext(true); if (!quiet) toast('Tần Số Hẻm Hoa Giấy · 94.2 FM 📻', 2400); }
   setTimeout(() => applyMapBtn(), 300);
 }
 const _setRadioBase = setRadio;

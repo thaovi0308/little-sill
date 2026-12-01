@@ -137,7 +137,7 @@ function enterBk() {
 function leaveBk() {
   const fade = $('#fade'); fade.classList.add('on'); footsteps();
   setTimeout(() => { $('#bks').classList.remove('show'); $('#bks-say').classList.remove('show'); bkAudio(false); fade.classList.remove('on'); applyMapBtn(); applyBkBook();
-    if (S.radio && S.weather === 'night') djNext(true); }, 420);
+    if (S.radio) djNext(true); }, 420);
 }
 $('#bks').addEventListener('click', e => {
   e.stopPropagation();

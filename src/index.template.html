@@ -1192,22 +1192,44 @@ function radioTick() {
     if (S.radio) fxSpawnNote();
   }
 }
-// "Tần Số Hẻm Hoa Giấy": the late-night DJ (lines by Vi) talks between songs when the radio plays at night
+// "Tần Số Hẻm Hoa Giấy": the radio DJ (26 lines by Vi, work/vi_scripts_dj.md) talks between songs, by weather, hour and season.
+// n = recording number (audio/dj_<n>.mp3 later); lines 22-24 wait for Vi's final wording
 const DJ = {
-  hi: ['Chào mừng bạn đã ghé qua Tần Số Hẻm Hoa Giấy. Ngoài kia phố xá đã lên đèn từ lâu, còn bạn... hôm nay của bạn có dịu dàng không?',
-    'Nếu giờ này bạn vẫn còn thức bên khung cửa sổ, đừng vội lo lắng nhé. Hãy cứ coi chiếc radio nhỏ này là một người bạn ngồi cạnh, cùng bạn nghe hết một bản nhạc rồi hãy đi ngủ.',
-    'Tiếng rè rè của sóng đài đêm nay nghe thật yên ả. Hãy thả lỏng đôi vai, nhấp một ngụm trà ấm và để những suy nghĩ vội vã trôi theo làn gió ngoài hiên nhé.'],
-  talk: ['Bản tin thời tiết đêm nay tại Hẻm Hoa Giấy: Trời nhiều sao, gió thổi nhẹ qua giàn hoa giấy đầu ngõ, độ ẩm vừa đủ để một chậu dương xỉ vươn vai. Dự báo ngày mai sẽ là một ngày rất đẹp để bắt đầu lại những điều còn dang dở.',
-    'Tin vắn cuối ngày: Chú mèo mướp tầng dưới vừa được ghi nhận là đã có một giấc ngủ trưa kéo dài tận bốn tiếng đồng hồ. Các cư dân trong hẻm được khuyến khích học tập tinh thần nghỉ ngơi nghiêm túc này.',
-    'Lưu ý nhỏ từ trạm phát sóng: Đêm nay có mưa rào nhẹ ghé thăm. Nếu bạn thấy một chú ếch nhỏ núp dưới tán cây ngoài bệ cửa, hãy chia sẻ cho bạn ấy một chút ánh đèn ấm nhé.',
-    'Có những ngày chúng ta chẳng làm được điều gì to tát cả, chỉ đơn giản là thức dậy, tưới một chậu cây, và giữ cho lòng mình bình yên qua hết một ngày dài. Vậy là đã đủ giỏi rồi, bạn nhé.',
-    'Nếu hôm nay bạn lỡ vẽ hỏng một bức tranh, hay lỡ làm chưa trọn vẹn một dự định nào đó... cũng không sao cả. Ngay cả những chiếc đồng hồ cũ đôi khi cũng cần dừng lại một nhịp để lên lại dây cót mà.',
-    'Bạn có để ý không, mỗi ô cửa sổ sáng đèn trong đêm đều mang theo một câu chuyện nhỏ. Cảm ơn bạn vì đã thắp sáng một góc cửa sổ, khiến con hẻm này trở nên ấm áp hơn.'],
-  bye: ['Kim đồng hồ đã chỉ sang những giờ bình yên nhất của màn đêm. Trạm phát sóng xin phép khép lại buổi trò chuyện tại đây, nhường chỗ cho tiếng dế kêu và giấc mơ đẹp của bạn. Ngủ ngon nhé!',
-    'Chúc bạn một đêm không mộng mị, sáng mai thức dậy sẽ thấy một bông hoa mới nở ngay trên bệ cửa sổ. Tạm biệt và hẹn gặp lại vào đêm mai.'],
-  timer: 0, typing: 0, left: [], said: false,
+  lines: [
+    { n: '01', w: 'night', k: 'hi', t: 'Chào mừng bạn đã ghé qua Tần Số Hẻm Hoa Giấy. Ngoài kia phố xá đã lên đèn từ lâu, còn bạn — hôm nay của bạn, có dịu dàng không?' },
+    { n: '02', w: 'night', k: 'hi', t: 'Nếu giờ này bạn vẫn còn thức bên khung cửa sổ, đừng vội lo lắng nhé. Hãy cứ coi chiếc radio nhỏ này là một người bạn ngồi cạnh, cùng bạn nghe hết một bản nhạc, rồi hãy đi ngủ.' },
+    { n: '03', w: 'night', k: 'hi', t: 'Tiếng rè rè của sóng đài đêm nay nghe thật yên ả. Hãy thả lỏng đôi vai, nhấp một ngụm trà ấm, và để những suy nghĩ vội vã trôi theo làn gió ngoài hiên nhé.' },
+    { n: '04', w: 'night', k: '', t: 'Bản tin thời tiết đêm nay tại Hẻm Hoa Giấy. Trời nhiều sao, gió thổi nhẹ qua giàn hoa giấy đầu ngõ, độ ẩm vừa đủ để một chậu dương xỉ vươn vai. Dự báo ngày mai, sẽ là một ngày rất đẹp để bắt đầu lại những điều còn dang dở.' },
+    { n: '05', w: 'night', k: '', t: 'Tin vắn cuối ngày. Chú mèo mướp tầng dưới, vừa được ghi nhận là đã có một giấc ngủ trưa kéo dài tận bốn tiếng đồng hồ. Các cư dân trong hẻm được khuyến khích học tập tinh thần nghỉ ngơi nghiêm túc này.' },
+    { n: '06', w: 'rain', k: '', t: 'Lưu ý nhỏ từ trạm phát sóng. Đêm nay có mưa rào nhẹ ghé thăm. Nếu bạn thấy một chú ếch nhỏ núp dưới tán cây ngoài bệ cửa, hãy chia sẻ cho bạn ấy một chút ánh đèn ấm nhé.' },
+    { n: '07', w: 'night', k: '', t: 'Có những ngày chúng ta chẳng làm được điều gì to tát cả. Chỉ đơn giản là thức dậy, tưới một chậu cây, và giữ cho lòng mình bình yên qua hết một ngày dài. Vậy là đã đủ giỏi rồi, bạn nhé.' },
+    { n: '08', w: 'night', k: '', t: 'Nếu hôm nay bạn lỡ vẽ hỏng một bức tranh, hay lỡ làm chưa trọn vẹn một dự định nào đó — cũng không sao cả. Ngay cả những chiếc đồng hồ cũ, đôi khi cũng cần dừng lại một nhịp để lên lại dây cót mà.' },
+    { n: '09', w: 'night', k: '', t: 'Bạn có để ý không, mỗi ô cửa sổ sáng đèn trong đêm đều mang theo một câu chuyện nhỏ. Cảm ơn bạn vì đã thắp sáng một góc cửa sổ, khiến con hẻm này trở nên ấm áp hơn.' },
+    { n: '10', w: 'night', k: 'bye', t: 'Kim đồng hồ đã chỉ sang những giờ bình yên nhất của màn đêm. Trạm phát sóng xin phép khép lại buổi trò chuyện tại đây, nhường chỗ cho tiếng dế kêu và giấc mơ đẹp của bạn. Ngủ ngon nhé!' },
+    { n: '11', w: 'night', k: 'bye', t: 'Chúc bạn một đêm không mộng mị, sáng mai thức dậy sẽ thấy một bông hoa mới nở ngay trên bệ cửa sổ. Tạm biệt, và hẹn gặp lại vào đêm mai.' },
+    { n: '12', w: '', k: 'flo', t: 'Bản tin chiều tại Hẻm Hoa Giấy. Nghe nói chị chủ tiệm hoa đầu hẻm dạo này đang tìm một nhành oải hương, hoặc trầu bà tươi tắn để lấy lại cảm hứng chăm vườn. Ai có trồng trên bệ cửa thì chia sẻ với chị ấy nhé!' },
+    { n: '13', w: '', k: 'flo', t: 'Bản tin tối tại Hẻm Hoa Giấy. Nghe nói chị chủ tiệm hoa đầu hẻm dạo này đang tìm một nhành oải hương, hoặc trầu bà tươi tắn để lấy lại cảm hứng chăm vườn. Ai có trồng trên bệ cửa thì chia sẻ với chị ấy nhé!' },
+    { n: '14', w: 'sunset', k: 'hi', t: 'Chào buổi chiều, Hẻm Hoa Giấy. Nắng đang đậu trên bệ cửa, mấy chậu cây cũng đang lim dim. Bạn cứ ngồi xuống đây nghỉ một lát nhé.', ok: h => h >= 11 || h < 5 },
+    { n: '15', w: 'sunset rain', k: '', t: 'Nếu hôm nay bạn đã cố gắng nhiều rồi, thì bản nhạc này là dành cho bạn. Không cần làm gì thêm đâu, chỉ cần nghe thôi.' },
+    { n: '16', w: 'rain', k: 'hi', t: 'Ngoài trời đang mưa, còn ở đây có một ấm trà vừa kịp nóng. Những việc chưa xong — cứ để chúng trú mưa cùng mình một lúc nhé.' },
+    { n: '17', w: 'rain', k: 'hi', t: 'Mưa trong hẻm nghe lúc nào cũng giống một lời thủ thỉ. Bạn cứ chậm lại một nhịp, rồi trời sẽ tạnh thôi.' },
+    { n: '18', w: 'sunset', k: 'hi', t: 'Chào buổi sáng, Hẻm Hoa Giấy. Nắng sớm vừa ghé qua ngọn cây bàng đầu ngõ rồi đấy. Hôm nay bạn định dành thời gian chăm sóc chậu cây nào trước tiên?', ok: h => h >= 5 && h < 11 },
+    { n: '19', w: 'sunset', k: 'hi', t: 'Một ngày mới lại bắt đầu trong con hẻm nhỏ. Đừng quên mở rộng cửa sổ để đón chút gió mai, và tưới nước cho những mầm xanh đang đợi bạn nhé.', ok: h => h >= 5 && h < 11 },
+    { n: '20', w: 'sunset', k: '', t: 'Bản tin thời tiết trưa nay. Nắng ngoài hẻm đang khá gắt. Nếu bạn có đặt chậu cây mỏng manh nào ngoài bệ cửa, nhớ kéo nhẹ rèm hoặc dời bạn ấy vào bóng râm một chút nhé.', ok: h => h >= 10 && h < 15 && seasonView() === 'h' },
+    { n: '21', w: 'sunset rain', k: '', t: 'Gió mùa về ngang con hẻm nhỏ, mang theo chút se lạnh dễ chịu. Đây là thời tiết lý tưởng nhất để pha một tách cà phê sữa nóng, và ngắm nhìn phố xá chậm lại.', ok: h => seasonView() === 'w' },
+    { n: '25', w: 'sunset rain night', k: '', t: 'Bạn đã ngồi bên khung cửa sổ này khá lâu rồi đấy. Thỉnh thoảng hãy đứng dậy vươn vai, uống một ngụm nước mát, và để đôi mắt được nghỉ ngơi một chút nhé.', ok: h => Date.now() - DJ.since > 25 * 60000 },
+    { n: '26', w: 'sunset rain night', k: '', t: 'Thời gian ở Hẻm Hoa Giấy trôi chậm lắm, nên bạn chẳng cần phải vội vàng điều gì cả. Cứ tận hưởng từng khoảnh khắc bình yên ngay lúc này thôi.' },
+  ],
+  timer: 0, typing: 0, used: [], said: false, since: Date.now(),
 };
-function djOn() { return S.radio && S.weather === 'night'; }
+const djLine = n => DJ.lines.find(l => l.n === n);
+function djPool(kind) { const h = new Date().getHours(); return DJ.lines.filter(l => l.k === kind && l.w.split(' ').includes(S.weather) && (!l.ok || l.ok(h))); }
+function djPick(pool) {   // no repeat until the whole pool has been heard, never the same line twice in a row
+  let p = pool.filter(l => !DJ.used.includes(l.n));
+  if (!p.length) { const last = DJ.used[DJ.used.length - 1]; DJ.used = DJ.used.filter(n => !pool.some(l => l.n === n)); p = pool.filter(l => l.n !== last || pool.length === 1); }
+  return p[Math.floor(Math.random() * p.length)];
+}
+function djOn() { return S.radio && S.radioCh !== 'pine'; }
 function djSay(text) {
   const box = $('#dj'), span = $('#dj span'); clearInterval(DJ.typing); clearTimeout(DJ.hide);
   if (AC) noiseBurst(AC.currentTime, 0.6, 900, 2600, 0.7, 0.05);   // a breath of tape hiss before the voice
@@ -1219,25 +1241,26 @@ function djSay(text) {
 }
 function djStop() { clearTimeout(DJ.timer); clearInterval(DJ.typing); $('#dj').classList.remove('show'); DJ.said = false; }
 function djNext(first) {
-  clearTimeout(DJ.timer); if (S.radioCh === 'pine') { djStop(); return; }
+  clearTimeout(DJ.timer);
   if (!djOn()) { djStop(); return; }
   DJ.timer = setTimeout(() => {
     if (!djOn()) return;
-    const h = new Date().getHours(), late = h >= 23 || h < 4;
+    if (document.hidden || covered()) { djNext(first); return; }   // a letter or the alley is open: wait
+    const h = new Date().getHours(), late = h >= 23 || h < 4, bye = djPool('bye');
     let line;
-    if (first) line = DJ.hi[Math.floor(Math.random() * DJ.hi.length)];
-    else if (late && DJ.said && Math.random() < 0.3) line = DJ.bye[Math.floor(Math.random() * DJ.bye.length)];
-    else if (floNeedsSprig() && Math.random() < 0.5) { line = FLO_HINT.replace('Bản tin chiều', 'Bản tin tối'); floHinted = Date.now(); }   // keep the florist clue in the night rotation while she waits
-    else { if (!DJ.left.length) DJ.left = DJ.talk.map((_, k) => k).sort(() => Math.random() - 0.5); line = DJ.talk[DJ.left.pop()]; }
-    DJ.said = true; djSay(line);
-    if (!DJ.bye.includes(line)) djNext(false);
-  }, first ? 1800 : rnd(75000, 120000));
+    if (floNeedsSprig() && (Date.now() - floHinted > 10 * 60000 || (!first && Math.random() < 0.3))) { line = djLine(S.weather === 'night' ? '13' : '12'); floHinted = Date.now(); }   // the florist clue while she waits
+    else if (late && !first && DJ.said && bye.length && Math.random() < 0.3) line = djPick(bye);
+    else line = djPick(first ? djPool('hi') : [...djPool(''), ...(S.weather === 'night' ? [] : djPool('hi'))]);
+    if (!line) return;
+    if (!DJ.used.includes(line.n)) DJ.used.push(line.n);
+    DJ.said = true; djSay(line.t);
+    if (line.k !== 'bye') djNext(false);
+  }, first ? 1800 : S.weather === 'night' ? rnd(75000, 120000) : rnd(120000, 180000));
 }
 function setRadio(on) {
   if (on && !S.radioOnce) { S.radioOnce = 1; if (S.story.old === 0) setTimeout(() => { sparrowOn = true; }, 4000); }
-  if (on) floHint();
   S.radio = on; if (on) { allGardens().forEach(g => { if (g.stage < 2) g.music = 1; }); setTimeout(growthCheck, 1500); } save();
-  if (on && S.weather === 'night') djNext(true); else if (!on) djStop();
+  if (on) djNext(true); else djStop();
   $('#p-radio').classList.toggle('on', on);
   if (!AC) return;
   const now = AC.currentTime;
@@ -1296,7 +1319,7 @@ $('#glow').style.background =
 function setWeather(w) {
   if (w === S.weather) return;
   S.weather = w; allGardens().forEach(g => { if (w === 'rain') g.rain = 1; if (w === 'sunset') g.sun = 1; }); save(); applyLook(); setAmbience(w); setTimeout(growthCheck, 1500);
-  if (S.radio && w === 'night') djNext(true); else if (w !== 'night') djStop();
+  djStop(); if (S.radio) djNext(true);
   if (typeof applyTT === 'function') setTimeout(applyTT, 600);
   applyLighthouse(); applyShop();
   sky.wind = 0; toast({ rain: 'Mưa rào', sunset: 'Nắng chiều', night: 'Đêm đầy sao' }[w]);
@@ -2018,11 +2041,6 @@ function floChapter() {
 }
 function floNeedsSprig() { return floWaiting() && !(S.keep.lavender > 0 || S.keep.pothos > 0); }
 let floHinted = 0;
-const FLO_HINT = 'Bản tin chiều tại Hẻm Hoa Giấy: Nghe nói chị chủ tiệm hoa đầu hẻm dạo này đang tìm một nhành oải hương hoặc trầu bà tươi tắn để lấy lại cảm hứng chăm vườn. Ai có trồng trên bệ cửa thì chia sẻ với chị ấy nhé!';
-function floHint() {
-  if (!floNeedsSprig() || Date.now() - floHinted < 10 * 60000) return;
-  floHinted = Date.now(); setTimeout(() => djSay(FLO_HINT), 2600);
-}
 function floWaiting() { const st = S.story; return st.flower === 1 && !st.flowerSent; }
 let floRang = -1;
 function applyBag() {
@@ -2637,7 +2655,7 @@ function act(id) {
     case 'radio': bump($('#p-radio'));
       if (S.keep.k_cassette && S.radio && S.radioCh !== 'pine') { setChannel('pine'); break; }
       if (S.radio && S.radioCh === 'pine') { setRadio(false); setChannel('fm', true); toast('Tắt radio', 2000); break; }
-      setRadio(!S.radio); toast(S.radio ? (S.weather === 'night' ? 'Tần Số Hẻm Hoa Giấy · 94.2 FM 📻' : 'Radio 94.2 FM 📻 (ban đêm có DJ trò chuyện)') : 'Tắt radio', 2600); break;
+      setRadio(!S.radio); toast(S.radio ? 'Tần Số Hẻm Hoa Giấy · 94.2 FM 📻' : 'Tắt radio', 2600); break;
     case 'incense': openFocus(); break;
     case 'incense-old': S.incense = !S.incense; if (S.incense) S.litOnce = 1; S.candleAt = S.incense ? Date.now() : 0; save(); applyCandle(); if (S.incense) setTimeout(() => sayAt(HITS.incense.box, flavor('candle')), 2600);
       if (S.incense) { SFX.match(); toast('Nến cháy 25 phút: cùng ngồi làm việc, học bài nhé 🕯️ Chạm lần nữa để tắt', 3600); } else SFX.click(); break;
