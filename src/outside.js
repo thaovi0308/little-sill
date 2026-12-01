@@ -7,7 +7,8 @@ S.shop = Object.assign({ visited: 0, helpDay: '', helpN: 0, pots: null, potsDay:
 S.radioCh = 'fm';   // the rain cassette plays only after the player puts it in; a remembered one sounded like real rain (Vi 30/11)
 const dayN = () => (Date.now() - S.born) / (24 * HOUR);
 const forceMap = /[?&]hem\b/.test(location.search);   // testing: ?hem opens the alley map at once
-function mapOpen() { return forceMap || (S.story.flower || 0) >= 2 || dayN() >= 1 || S.story.minh > 0; }
+// the alley opens after the first neighbour's letter (Vi 01/12; it used to take a whole day) and, once seen, stays open
+function mapOpen() { const st = S.story; return forceMap || !!S.mapSeen || dayN() >= 1 || [st.old, st.plane, st.na, st.flower, st.minh, st.khai, st.hanh].some(n => n >= 1); }
 function routeDone() { const st = S.story; return st.plane >= 5 || st.na >= 5 || (st.flower || 0) >= 5 || !!st.sparrowCh5 || (st.khai || 0) >= 5 || (st.hanh || 0) >= 5; }
 
 // ---------- audio: the map / mailbox keep the room sound a little lower; the shop has its own air
@@ -41,7 +42,8 @@ let mapShownOnce = !!S.mapSeen;
 function applyMapBtn() {
   const open = mapOpen();
   mapBtn.style.display = open ? '' : 'none';
-  if (open && !mapShownOnce && started) { mapShownOnce = true; S.mapSeen = 1; save(); bump(mapBtn); toast('Có lối xuống hẻm rồi 🗺️ Chạm nút bản đồ ở góc trên để ra ngoài dạo nhé', 4200); }
+  if (open && !mapShownOnce && started && !covered() && !$('#toast').classList.contains('show')) {   // wait for the letter and its gift toast
+    mapShownOnce = true; S.mapSeen = 1; save(); bump(mapBtn); toast('Có lối xuống hẻm rồi 🗺️ Chạm nút bản đồ ở góc trên để ra ngoài dạo nhé', 4200); }
   mapBtn.classList.toggle('news', open && (mailNews() || shopNews()));
 }
 mapBtn.addEventListener('click', e => { e.stopPropagation(); openMap(); });
