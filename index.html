@@ -352,10 +352,12 @@ try { (function () { var here = document.documentElement.lang === 'en' ? 'en' : 
   #bks > img { transition: opacity .5s; }
   #bks .hit { z-index: 2; }
   #bks::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: background-color 1.2s ease; }
-  #bks[data-w="night"]::after { background-color: rgba(80,70,120,.45); }
+  /* Vi 03/12: the bookshop at night looked unlit -> warm lamplight over the desk, night blue on the edges (lamp off: plain dusk) */
+  #bks[data-w="night"]::after { background: radial-gradient(75% 52% at 38% 66%, rgba(255,230,192,1) 0, rgba(244,212,178,1) 42%, rgba(152,142,176,1) 80%, rgba(96,90,136,1) 100%); }
+  #bks[data-w="night"].lamp-off::after { background: rgba(80,70,120,.45); }
   #bks[data-w="rain"]::after { background-color: rgba(150,155,180,.3); }
   .bks-glow { position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen; transition: opacity .6s ease; opacity: .55;
-    background: radial-gradient(22% 13% at 17% 66%, rgba(255,226,150,.85), rgba(255,226,150,0)); }
+    background: radial-gradient(20% 11% at 20% 67%, rgba(255,198,105,.75), rgba(255,198,105,0)), radial-gradient(48% 26% at 30% 68%, rgba(255,186,110,.3), rgba(255,186,110,0)); }
   #bks[data-w="night"] .bks-glow, #bks[data-w="rain"] .bks-glow { opacity: 1; }
   #bks.lamp-off .bks-glow { opacity: 0; }
   .bk-dust { opacity: 0; transition: opacity .8s; border-radius: 30%; background: radial-gradient(closest-side, rgba(255,250,230,.0), rgba(255,250,230,0)); }
