@@ -16,3 +16,14 @@ def tie(src, out, cx, cy, w, bell):
     im.save(A + out); print(out, im.size)
 tie('cat_sit_bell2.png', 'cat_sit_bow.png', 50, 96, 54, (36, 99, 64, 128))
 tie('cat_sleep_bell.png', 'cat_sleep_bow.png', 296, 466, 150, (268, 452, 350, 560))
+
+# icon for the tray's default choice (Bánh Quy's own blue bandana): the bandana cut out of cat_sit by colour
+im = np.array(Image.open(A + 'cat_sit.png').convert('RGBA')).astype(int)
+r, g, b, al = (im[..., i] for i in range(4))
+m = ((b >= r - 6) & (al > 60)).astype(np.uint8)
+m[:95] = 0; m[250:] = 0
+m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+n, lab, st, _ = cv2.connectedComponentsWithStats(m); keep = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
+m = cv2.dilate((lab == keep).astype(np.uint8), np.ones((3, 3), np.uint8))
+out = im.copy(); out[..., 3] = np.where(m > 0, al, 0)
+ic = Image.fromarray(out.astype(np.uint8)); ic = ic.crop(ic.getbbox()); ic.save(A + 'acc_bandana.png'); print('acc_bandana', ic.size)

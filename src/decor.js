@@ -96,7 +96,9 @@ function decoSlots() {
   const out = [{ slot: 'chime', cur: S.chimeType, items: Object.entries(CHIMES).filter(([, c]) => !c.need || S.keep[c.need]).map(([k, c]) => [k, c.name, c.src, c.tint]) }];
   for (const slot of ['curtain', 'garland', 'cat']) {
     const items = Object.entries(DECOR[slot].items).map(([k, it]) => [k, it.name, it.l || it.src]);
-    if (items.length) out.push({ slot, cur: S.decor[slot] || '', items: [['', 'Để trống', ''], ...items] });
+    // Bánh Quy's own look is the blue bandana (Vi 03/12: show it as a choice, not as an empty slot)
+    const none = slot === 'cat' && ITEM_IMG.acc_bandana ? ['', 'Yếm xanh', ITEM_IMG.acc_bandana] : ['', 'Để trống', ''];
+    if (items.length) out.push({ slot, cur: S.decor[slot] || '', items: [none, ...items] });
   }
   if (typeof AL_STYLES !== 'undefined' && (S.keep.album_book || ALBUM_TEST))   // the year-end album's cover (album.js)
     out.push({ slot: 'album', cur: alStyle() === AL_STYLES.green ? 'green' : 'moss', items: Object.entries(AL_STYLES).filter(([, a]) => ITEM_IMG[a.cover]).map(([k, a]) => [k, a.name, ITEM_IMG[a.cover]]) });
@@ -106,7 +108,7 @@ const decoSnap = () => JSON.stringify([S.chimeType, S.decor.curtain || null, S.d
 function decoSet(slot, k) {
   if (slot === 'album') { S.albumStyle = k; save(); SFX.paper(); }
   else if (slot === 'chime') { S.chimeType = k; save(); applyChime(); pushChime(150); if (typeof placeThread === 'function' && S.qx) placeThread(); }
-  else { S.decor[slot] = k || null; save(); applyDecor(); if (slot === 'cat') { catSit(20); applyCatAcc(); if (k) { SFX.purr(); hearts(); } } else SFX.paper(); }
+  else { S.decor[slot] = k || null; save(); applyDecor(); if (slot === 'cat') { catSit(20); applyCatAcc(); SFX.purr(); hearts(); } else SFX.paper(); }
 }
 function drawDecoTray() {
   const slots = decoSlots(), t = slots.find(x => x.slot === dTab) || slots[0]; dTab = t.slot;
