@@ -24,7 +24,7 @@ Object.assign(CHIMES, {
 // Bánh Quy's accessories (Vi 27/11, work/cut_cat_acc.py): drawn at the same scale as cat_sit, feet on the sill (y 898)
 const catAt = (src, w, h, cx, flip = false) => ({ src: ITEM_IMG[src], box: [cx - w / 2, 898 - h, w, h], flip });   // Vi drew the sleepers facing left: flip to face the room like cat_sleep
 Object.assign(DECOR.cat.items, {
-  bow: { name: 'Nơ đỏ', src: ITEM_IMG.acc_bow, sleep: catAt('cat_sleep_bow', 234, 135, 460, true), sit: catAt('cat_sit_bow', 170, 239, 463) },
+  bow: { name: 'Nơ đỏ', src: ITEM_IMG.acc_bow, sleep: catAt('cat_sleep_bow', 214, 150, 460, true), sit: catAt('cat_sit_bow', 160, 225, 463) },
   scarf: { name: 'Khăn len caro', src: ITEM_IMG.acc_scarf, sleep: catAt('cat_sleep_scarf', 225, 134, 460, true), sit: catAt('cat_sit_scarf', 150, 221, 463) },
   bell: { name: 'Vòng cổ chuông', src: ITEM_IMG.acc_bell, sleep: catAt('cat_sleep_bell', 214, 150, 460, true), sit: catAt('cat_sit_bell', 148, 210, 463) },
 });
