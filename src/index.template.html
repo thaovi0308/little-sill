@@ -1905,11 +1905,19 @@ function showFlavor(k, row) {
   let f = $('#note .flav'); if (!f) { f = document.createElement('p'); f.className = 'flav'; const h = $('#note h3'); if (h) h.after(f); else return false; }
   f.textContent = t; bump(f, 'fade'); if (row) bump(row, 'wig'); return true;
 }
+// Vi 03/12: a line about the firefly jar sat right over Bánh Quy's face -> if the bubble covers the cat, lift it above his head
+function dodgeCat(b, below) {
+  const c = $('#p-cat'); if (below || !c || getComputedStyle(c).display === 'none' || +getComputedStyle(c).opacity < .2) return;
+  const r = b.getBoundingClientRect(), q = c.getBoundingClientRect(), padX = q.width * .15, padY = q.height * .12;
+  if (r.right < q.left + padX || r.left > q.right - padX || r.bottom < q.top + padY || r.top > q.bottom - padY) return;
+  b.style.top = parseFloat(c.style.top) + '%';
+}
 function sayAt(box, text, ms = 4200) {
   const b = $('#vbub'); const cx = (box[0] + box[2] / 2) / SW * 100, x = Math.min(72, Math.max(28, cx));
   const below = box[1] / SH < 0.22; b.classList.toggle('below', below);
   b.textContent = text; b.style.left = x + '%'; b.style.top = (below ? box[1] + box[3] : box[1]) / SH * 100 + '%';
   b.style.setProperty('--tail', `calc(50% + ${(cx - x) / 52 * 100}%)`);
+  dodgeCat(b, below);
   b.classList.add('show'); clearTimeout(vbubTimer); vbubTimer = setTimeout(() => b.classList.remove('show'), ms);
 }
 function useItem(k, row) {
@@ -2662,7 +2670,7 @@ function act(id) {
     case 'cat': hearts(); if (Math.random() < 0.5) playS(['sfx_meow', 'sfx_meow2'], 0.3); SFX.purr(); zzzT = -3; catSit(7); if (!petCat()) toast(CAT_MOODS[Math.floor(Math.random() * CAT_MOODS.length)], 2400); break;
     case 'welcome': readWelcome(); break;
     case 'nanote': { const i = naChapter(); if (i !== null) showNaNote(i); break; }
-    case 'jar': releaseFireflies(); SFX.sparkle(); setTimeout(() => catAct('play', 5), 500); sayAt(HITS.jar.box, flavor('jar')); break;
+    case 'jar': releaseFireflies(); SFX.sparkle(); setTimeout(() => { catAct('play', 5); sayAt(HITS.jar.box, flavor('jar')); }, 500); break;
     case 'lamp': S.lamp = !S.lamp; save(); SFX.click(); bump($('#p-lamp')); applyLook(); break;
     case 'radio': bump($('#p-radio'));
       if (S.keep.k_cassette && S.radio && S.radioCh !== 'pine') { setChannel('pine'); break; }
@@ -2729,6 +2737,7 @@ function say(n, text, ms = 4200) {
   const below = t < 22; b.classList.toggle('below', below);
   b.textContent = text; b.style.left = x + '%'; b.style.top = (below ? t + h : t) + '%';
   b.style.setProperty('--tail', `calc(50% + ${(cx - x) / 52 * 100}%)`);
+  dodgeCat(b, below);
   b.classList.add('show'); clearTimeout(vbubTimer); vbubTimer = setTimeout(() => b.classList.remove('show'), ms);
 }
 function sayTap(n) { const L = VLINES[n].tap; vTap[n] = ((vTap[n] ?? -1) + 1) % L.length; say(n, L[vTap[n]]); }
