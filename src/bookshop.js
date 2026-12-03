@@ -71,6 +71,7 @@ const READ_ALOUD = ['Buổi sáng hôm ấy, bà mở cửa tiệm sớm hơn m�
 const QUOTE_PICK = ['Có những điều chỉ cần được giữ lại, không cần được nói ra.', 'Hoa ép không còn tươi, nhưng mùa xuân thì vẫn còn ở trong đó.',
   'Một trang sách đọc chậm đáng giá hơn mười trang đọc vội.'];
 const BK_ORDER = ['red', 'orange', 'amber', 'yellow', 'green', 'sage', 'blue', 'brown'];
+const BK_HEX = { red: '#c0453e', orange: '#e2774f', amber: '#e39b3a', yellow: '#e6c84f', green: '#6f9a52', sage: '#9cb08a', blue: '#557aa8', brown: '#8a5a3b' };   // spine colours for the slot tabs
 const BK_BOOK_H = { red: 266, orange: 236, amber: 272, yellow: 247, green: 224, sage: 242, blue: 268, brown: 233 };
 
 // ---------- sounds: a soft book thump, the stamp, the shop's quiet air
@@ -195,7 +196,8 @@ function openSort() {
 }
 function bsSorted(a) { return a.every((c, i) => !i || BK_ORDER.indexOf(a[i - 1]) < BK_ORDER.indexOf(c)); }
 function bsRender() {
-  $('#bs-row').innerHTML = bsOrder.map((c, i) => `<img class="bs-b${i === bsSel ? ' sel' : ''}" data-i="${i}" src="${ITEM_IMG['book_' + c]}" alt="Sách gáy ${c}" draggable="false" style="height:${(BK_BOOK_H[c] / 272 * 100).toFixed(1)}%">`).join('');
+  const target = bsOrder.slice().sort((x, y) => BK_ORDER.indexOf(x) - BK_ORDER.indexOf(y));
+  $('#bs-row').innerHTML = bsOrder.map((c, i) => `<div class="bs-slot"><img class="bs-b${i === bsSel ? ' sel' : ''}" data-i="${i}" src="${ITEM_IMG['book_' + c]}" alt="Sách gáy ${c}" draggable="false" style="height:${(BK_BOOK_H[c] / 272 * 82).toFixed(1)}%"><i class="bs-tab${c === target[i] ? ' ok' : ''}" style="background:${BK_HEX[target[i]]}"></i></div>`).join('');
 }
 const bsRow = $('#bs-row');
 bsRow.addEventListener('pointerdown', e => {

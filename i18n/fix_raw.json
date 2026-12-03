@@ -1,4 +1,5 @@
 {
  "`Bệ cửa của ${esc(f.n)}`": "`${esc(f.n)}’s windowsill`",
- "`<small>Bạn ấy đã ngồi bên khung cửa ${f.d} ngày</small>`": "`<small>They’ve sat by their window for ${f.d} days</small>`"
+ "`<small>Bạn ấy đã ngồi bên khung cửa ${f.d} ngày</small>`": "`<small>They’ve sat by their window for ${f.d} days</small>`",
+ "Kéo một cuốn sang chỗ khác, hoặc chạm hai cuốn để đổi chỗ. Đặt mỗi cuốn trên vạch cùng màu: đúng chỗ thì vạch sáng lên ✓": "Drag a book to another spot, or tap two books to swap them. Put each book on the line of its colour: the line lights up ✓ when it’s right."
 }
