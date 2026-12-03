@@ -31,6 +31,9 @@ for SEA in SEASONS:
   top = cv2.dilate(top, np.ones((15, 15), np.uint8))
   r = cv2.inpaint(r, top, 15, cv2.INPAINT_TELEA); rain = Image.fromarray(r)
   sea = {'sunset': Image.open(f'{G}/src/view_{SEA}_sunset.jpg').convert('RGB'), 'night': night, 'rain': rain}
+  if SEA == 'winter':   # Vi 03/12: the winter alley is misty -> warm afternoon sun for the Chiều nắng button
+      sys.path.insert(0, f'{G}/work'); from warm_afternoon import warm_afternoon
+      sea['sunset'] = warm_afternoon(sea['sunset'])
   for w, img in sea.items():
       scene = np.array(Image.open(f'{OUT}/scene_{w}.webp').convert('RGB')).astype(np.float32)
       old = place_view(Image.open(f'{G}/src/view_{w}.jpg').convert('RGB'))
