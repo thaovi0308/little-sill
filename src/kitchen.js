@@ -66,7 +66,29 @@ kst.textContent = `#kitbtn { position: absolute; left: 3.2%; top: calc(2.6% + 15
   .kit-pot .stove { filter: brightness(.88) saturate(.8); transition: filter .5s; }
   .kit-pot.h1 .stove { filter: brightness(.95) } .kit-pot.h2 .stove { filter: brightness(1.03) saturate(1.1) }
   .kit-pot.h3 .stove { filter: brightness(1.1) saturate(1.25) drop-shadow(0 0 10px rgba(255, 140, 50, .55)) }
-  @keyframes kitBob { to { transform: translateY(-3px) rotate(1.5deg) } }`;
+  @keyframes kitBob { to { transform: translateY(-3px) rotate(1.5deg) } }
+  /* Vi 03/12: tapping 'Quạt than' shows the woven fan waving beside the stove, the coals flare up and a few sparks rise */
+  .kit-pot .pot { position: relative; display: inline-block; }
+  .kit-pot .glow { position: absolute; left: 50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255, 214, 120, .95), rgba(255, 130, 40, .55) 45%, rgba(255, 90, 20, 0) 100%);
+    opacity: .25; transition: opacity .6s; animation: kitFlick 1.7s ease-in-out infinite alternate; }
+  .kit-pot .glow.door { top: 83%; width: 62%; height: 26%; }
+  .kit-pot .glow.grate { top: 53%; width: 82%; height: 22%; animation-duration: 1.3s; animation-delay: -.6s; }
+  .kit-pot.h1 .glow { opacity: .45 } .kit-pot.h2 .glow { opacity: .65 } .kit-pot.h3 .glow { opacity: .85 }
+  .kit-pot .glow.flare { animation: kitFlare .9s ease-out, kitFlick 1.5s ease-in-out .9s infinite alternate; }
+  @keyframes kitFlick { 0% { transform: translate(-50%, -50%) scale(.92); filter: brightness(.9) } 35% { transform: translate(-50%, -50%) scale(1.04); filter: brightness(1.1) }
+    60% { transform: translate(-50%, -50%) scale(.97) } 100% { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.15) } }
+  @keyframes kitFlare { 0% { transform: translate(-50%, -50%) scale(1); filter: brightness(1) } 25% { transform: translate(-50%, -50%) scale(1.35); filter: brightness(1.6) }
+    100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1) } }
+  .kit-pot .spark { position: absolute; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #ffcf6a; box-shadow: 0 0 6px 2px rgba(255, 140, 40, .8);
+    pointer-events: none; animation: kitSpark 1.1s ease-out forwards; }
+  @keyframes kitSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1) } 100% { opacity: 0; transform: translate(var(--dx), -2.2em) scale(.3) } }
+  .kit-pot .kfan { position: absolute; left: -30%; bottom: 4%; height: 1.5em; transform-origin: 70% 98%; opacity: 0; pointer-events: none;
+    transform: rotate(-18deg); filter: drop-shadow(0 3px 4px rgba(60, 40, 20, .3)); }
+  .kit-pot .kfan.go { animation: kitWave 1.3s ease-in-out; }
+  @keyframes kitWave { 0% { opacity: 0; transform: translateX(-.3em) rotate(-18deg) } 12% { opacity: 1; transform: rotate(-18deg) }
+    28% { transform: rotate(14deg) } 44% { transform: rotate(-16deg) } 60% { transform: rotate(14deg) } 76% { transform: rotate(-12deg) }
+    88% { opacity: 1; transform: rotate(4deg) } 100% { opacity: 0; transform: translateX(-.3em) rotate(-10deg) } }`;
 document.head.append(kst);
 const kitBtn = document.createElement('button'); kitBtn.id = 'kitbtn'; kitBtn.setAttribute('aria-label', 'Góc bếp nhỏ'); kitBtn.innerHTML = '<img class="sbic" src="{{PROP_ic_kitchen}}" alt="">'; kitBtn.style.display = 'none';
 $('#decobtn').after(kitBtn);
@@ -95,13 +117,25 @@ let kFans = 0, kCooking = -1;
 function cook(i) {
   const d = DISHES[i]; kFans = 0; kCooking = i;
   showPaper(`<p class="bub">${d.name}: cho nguyên liệu vào nồi đất, rồi quạt than nhẹ ba nhịp nhé.</p>
-    <div class="kit-pot" id="kit-pot"><span class="steam">♨️</span>${ITEM_IMG.kit_stove ? `<span class="pot"><img class="stove" src="${ITEM_IMG.kit_stove}" alt="" style="height:2.6em"></span>` : '<span class="pot">🍲</span><span class="ember">🔥🔥🔥</span>'}</div>
+    <div class="kit-pot" id="kit-pot">${ITEM_IMG.kit_stove ? '' : '<span class="steam">♨️</span>'}${ITEM_IMG.kit_stove ? `<span class="pot"><img class="stove" src="${ITEM_IMG.kit_stove}" alt="" style="height:2.6em"><i class="glow grate"></i><i class="glow door"></i>${ITEM_IMG.kit_fan ? `<img class="kfan" src="${ITEM_IMG.kit_fan}" alt="">` : ''}</span>` : '<span class="pot">🍲</span><span class="ember">🔥🔥🔥</span>'}</div>
     <button class="reply" id="kit-fan" style="text-align:center">${ITEM_IMG.kit_fan ? `<img src="${ITEM_IMG.kit_fan}" alt="" style="height:2.2em;vertical-align:middle;margin-right:.2em"> ` : '🪭 '}Quạt than (<span id="kit-n">0</span>/3)</button>` + OUT, () => { if (kFans < 3) kCooking = -1; }, 'out');
+}
+function kFanFx() {   // the fan sweeps, the coals flare, a few sparks fly up from the grate
+  const pot = document.querySelector('#kit-pot .pot'); if (!pot) return;
+  const f = pot.querySelector('.kfan'); if (f) bump(f, 'go');
+  pot.querySelectorAll('.glow').forEach(g => bump(g, 'flare'));
+  for (let k = 0; k < 6; k++) setTimeout(() => {
+    const pot = document.querySelector('#kit-pot .pot'); if (!pot) return;
+    const sp = document.createElement('i'); sp.className = 'spark';
+    sp.style.left = (34 + Math.random() * 32) + '%'; sp.style.setProperty('--dx', ((Math.random() - .5) * 1.4).toFixed(2) + 'em');
+    pot.append(sp); setTimeout(() => sp.remove(), 1200);
+  }, 250 + k * 110);
 }
 function fanOnce() {   // the paper may re-render while its text types out, so every lookup is fresh
   const i = kCooking; if (i < 0 || kFans >= 3) return;
   kFans++; kFan(); const n = $('#kit-n'), pot = $('#kit-pot'), fan = $('#kit-fan');
   if (n) n.textContent = kFans; if (pot) pot.className = 'kit-pot h' + kFans; if (fan) bump(fan);
+  kFanFx();
   if (kFans === 3) {
       const x = document.querySelector('#note [data-kx]'); if (x) x.remove();
       $('#note-wrap').dataset.modal = '1';   // the pot is boiling: wait for the dish
