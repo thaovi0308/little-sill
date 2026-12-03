@@ -297,9 +297,11 @@ function applyShop() {
   const pick = S.shop.potsDay === dayKey() ? (S.shop.pick || []) : [];
   sh.querySelectorAll('.spot').forEach((el, i) => el.classList.toggle('dry', left.includes(i)));
   sh.querySelectorAll('.spr').forEach((el, i) => {      // Vi's wilted pots stand on the shelf; once watered they perk up for the rest of the day
-    const dry = left.includes(i), wet = !dry && pick.includes(i);
-    el.style.backgroundImage = `url(${ITEM_IMG[dry ? (i % 2 ? 'shop_wilt2' : 'shop_wilt1') : (i % 2 ? 'shop_succ' : 'shop_leafy')]})`;
-    el.classList.toggle('on', dry || wet); el.classList.toggle('dry', dry);
+    // Vi 03/12: a generic fresh pot laid over the shelf did not match the pot drawn there -> once watered, the wilted pot
+    // just fades away and the fresh pot of Vi's own shop picture shows again
+    const dry = left.includes(i);
+    if (dry) el.style.backgroundImage = `url(${ITEM_IMG[i % 2 ? 'shop_wilt2' : 'shop_wilt1']})`;
+    el.classList.toggle('on', dry); el.classList.toggle('dry', dry);
   });
   sh.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.w === S.weather));
 }
@@ -324,10 +326,20 @@ function leaveShop() {
   setTimeout(() => { $('#shop').classList.remove('show'); $('#shop-say').classList.remove('show'); shopAudio(false); fade.classList.remove('on'); applyMapBtn();
     if (S.radio) djNext(true); }, 420);
 }
+function potGlint(spr) {   // the pot perks up: a few sparkles over it while the wilted drawing fades out
+  if (!spr) return;
+  for (let k = 0; k < 3; k++) {
+    const g = document.createElement('i'); g.className = 'pglint';
+    g.style.left = (parseFloat(spr.style.left) + parseFloat(spr.style.width) * (.2 + .3 * k)) + '%';
+    g.style.top = (parseFloat(spr.style.top) + parseFloat(spr.style.height) * (.15 + (k % 2) * .25)) + '%';
+    g.style.animationDelay = (k * .18) + 's'; if (ITEM_IMG.fx_sparkle) g.style.backgroundImage = `url(${ITEM_IMG.fx_sparkle})`; else g.textContent = '✨';
+    spr.parentNode.append(g); setTimeout(() => g.remove(), 1700);
+  }
+}
 function waterShopPot(i) {
   const left = shopPotsToday(); if (S.shop.helpDay === dayKey() || !left.includes(i)) { shopSay(SHOP.chat[S.shop.chat++ % SHOP.chat.length]); return; }
   const el = $('#shop').querySelectorAll('.spot')[i]; el.classList.remove('dry'); SFX.water();
-  S.shop.pots = left.filter(x => x !== i); save(); applyShop(); bump($('#shop').querySelectorAll('.spr')[i], 'hop');
+  S.shop.pots = left.filter(x => x !== i); save(); applyShop(); potGlint($('#shop').querySelectorAll('.spr')[i]);
   if (S.shop.pots.length) { toast(`Tưới xong một chậu 💧 còn ${S.shop.pots.length} chậu đang khát`, 2200); return; }
   S.shop.helpDay = dayKey(); S.shop.helpN++;
   let line, got;

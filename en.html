@@ -396,6 +396,9 @@ try { (function () { var here = document.documentElement.lang === 'en' ? 'en' : 
   #shop .spot.dry { filter: saturate(.25) sepia(.45) brightness(.92); }
   #shop .spr { position: absolute; pointer-events: none; background: center bottom / contain no-repeat; opacity: 0; transition: opacity .6s ease; transform-origin: 50% 100%; }
   #shop .spr.on { opacity: 1; }
+  #shop .pglint { position: absolute; width: 7%; aspect-ratio: 1; pointer-events: none; background: center / contain no-repeat; font-style: normal; text-align: center;
+    opacity: 0; transform: translate(-50%, -50%) scale(.4); animation: pglint 1.2s ease-out forwards; }
+  @keyframes pglint { 30% { opacity: 1; transform: translate(-50%, -70%) scale(1) } 100% { opacity: 0; transform: translate(-50%, -140%) scale(.6) } }
   #shop .spr.dry::after { content: '💧'; position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-size: clamp(10px, calc(1.8 * var(--vh, 1vh)), 16px); animation: breathe 2s ease-in-out infinite; }
   #shop .hit { z-index: 2; }
   #shop::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: background-color 1.2s ease; }
@@ -3165,9 +3168,11 @@ function applyShop() {
   const pick = S.shop.potsDay === dayKey() ? (S.shop.pick || []) : [];
   sh.querySelectorAll('.spot').forEach((el, i) => el.classList.toggle('dry', left.includes(i)));
   sh.querySelectorAll('.spr').forEach((el, i) => {      // Vi's wilted pots stand on the shelf; once watered they perk up for the rest of the day
-    const dry = left.includes(i), wet = !dry && pick.includes(i);
-    el.style.backgroundImage = `url(${ITEM_IMG[dry ? (i % 2 ? 'shop_wilt2' : 'shop_wilt1') : (i % 2 ? 'shop_succ' : 'shop_leafy')]})`;
-    el.classList.toggle('on', dry || wet); el.classList.toggle('dry', dry);
+    // Vi 03/12: a generic fresh pot laid over the shelf did not match the pot drawn there -> once watered, the wilted pot
+    // just fades away and the fresh pot of Vi's own shop picture shows again
+    const dry = left.includes(i);
+    if (dry) el.style.backgroundImage = `url(${ITEM_IMG[i % 2 ? 'shop_wilt2' : 'shop_wilt1']})`;
+    el.classList.toggle('on', dry); el.classList.toggle('dry', dry);
   });
   sh.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.w === S.weather));
 }
@@ -3192,10 +3197,20 @@ function leaveShop() {
   setTimeout(() => { $('#shop').classList.remove('show'); $('#shop-say').classList.remove('show'); shopAudio(false); fade.classList.remove('on'); applyMapBtn();
     if (S.radio) djNext(true); }, 420);
 }
+function potGlint(spr) {   // the pot perks up: a few sparkles over it while the wilted drawing fades out
+  if (!spr) return;
+  for (let k = 0; k < 3; k++) {
+    const g = document.createElement('i'); g.className = 'pglint';
+    g.style.left = (parseFloat(spr.style.left) + parseFloat(spr.style.width) * (.2 + .3 * k)) + '%';
+    g.style.top = (parseFloat(spr.style.top) + parseFloat(spr.style.height) * (.15 + (k % 2) * .25)) + '%';
+    g.style.animationDelay = (k * .18) + 's'; if (ITEM_IMG.fx_sparkle) g.style.backgroundImage = `url(${ITEM_IMG.fx_sparkle})`; else g.textContent = '✨';
+    spr.parentNode.append(g); setTimeout(() => g.remove(), 1700);
+  }
+}
 function waterShopPot(i) {
   const left = shopPotsToday(); if (S.shop.helpDay === dayKey() || !left.includes(i)) { shopSay(SHOP.chat[S.shop.chat++ % SHOP.chat.length]); return; }
   const el = $('#shop').querySelectorAll('.spot')[i]; el.classList.remove('dry'); SFX.water();
-  S.shop.pots = left.filter(x => x !== i); save(); applyShop(); bump($('#shop').querySelectorAll('.spr')[i], 'hop');
+  S.shop.pots = left.filter(x => x !== i); save(); applyShop(); potGlint($('#shop').querySelectorAll('.spr')[i]);
   if (S.shop.pots.length) { toast(`One pot watered 💧 ${S.shop.pots.length} still thirsty`, 2200); return; }
   S.shop.helpDay = dayKey(); S.shop.helpN++;
   let line, got;

@@ -392,6 +392,9 @@
   #shop .spot.dry { filter: saturate(.25) sepia(.45) brightness(.92); }
   #shop .spr { position: absolute; pointer-events: none; background: center bottom / contain no-repeat; opacity: 0; transition: opacity .6s ease; transform-origin: 50% 100%; }
   #shop .spr.on { opacity: 1; }
+  #shop .pglint { position: absolute; width: 7%; aspect-ratio: 1; pointer-events: none; background: center / contain no-repeat; font-style: normal; text-align: center;
+    opacity: 0; transform: translate(-50%, -50%) scale(.4); animation: pglint 1.2s ease-out forwards; }
+  @keyframes pglint { 30% { opacity: 1; transform: translate(-50%, -70%) scale(1) } 100% { opacity: 0; transform: translate(-50%, -140%) scale(.6) } }
   #shop .spr.dry::after { content: '💧'; position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-size: clamp(10px, calc(1.8 * var(--vh, 1vh)), 16px); animation: breathe 2s ease-in-out infinite; }
   #shop .hit { z-index: 2; }
   #shop::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: background-color 1.2s ease; }
