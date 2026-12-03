@@ -398,11 +398,17 @@
   #shop .spr.dry::after { content: '💧'; position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-size: clamp(10px, calc(1.8 * var(--vh, 1vh)), 16px); animation: breathe 2s ease-in-out infinite; }
   #shop .hit { z-index: 2; }
   #shop::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: background-color 1.2s ease; }
-  #shop[data-w="night"]::after { background-color: rgba(70,70,125,.55); }
+  /* Vi 03/12: the shop at night looked unlit -> the night blue only settles on the edges, the counter and shelves stay in warm lamplight */
+  #shop[data-w="night"]::after { background: radial-gradient(75% 55% at 50% 52%, rgba(255,232,196,1) 0, rgba(246,214,178,1) 45%, rgba(150,140,175,1) 80%, rgba(92,92,138,1) 100%); }
   #shop[data-w="rain"]::after { background-color: rgba(160,168,196,.38); }
   .shop-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; z-index: 1; mix-blend-mode: screen;
     background: radial-gradient(9% 6% at 5% 27%, rgba(249,199,79,.9), rgba(249,199,79,0)), radial-gradient(9% 6% at 94% 27%, rgba(249,199,79,.9), rgba(249,199,79,0)),
       radial-gradient(40% 18% at 50% 30%, rgba(255,210,140,.35), rgba(255,210,140,0)); }
+  #shop[data-w="night"] .shop-glow { animation: shopLamp 5s ease-in-out infinite alternate;
+    background: radial-gradient(14% 9% at 5% 27%, rgba(255,205,110,.95), rgba(249,199,79,0)), radial-gradient(14% 9% at 94% 27%, rgba(255,205,110,.95), rgba(249,199,79,0)),
+      radial-gradient(30% 20% at 8% 32%, rgba(255,190,110,.35), rgba(255,190,110,0)), radial-gradient(30% 20% at 92% 32%, rgba(255,190,110,.35), rgba(255,190,110,0)),
+      radial-gradient(55% 22% at 50% 64%, rgba(255,200,130,.28), rgba(255,200,130,0)), radial-gradient(45% 20% at 50% 30%, rgba(255,210,140,.3), rgba(255,210,140,0)); }
+  @keyframes shopLamp { from { filter: brightness(.94) } to { filter: brightness(1.06) } }
   #shop[data-w="night"] .shop-glow, #shop[data-w="rain"] .shop-glow { opacity: 1; }
   .shop-rain { position: absolute; left: 0; right: 0; top: 0; height: 22%; pointer-events: none; opacity: 0; z-index: 1;
     background: repeating-linear-gradient(105deg, rgba(220,230,255,0) 0 9px, rgba(220,230,255,.45) 9px 10px); background-size: 60px 60px; animation: rainfall .5s linear infinite; }
