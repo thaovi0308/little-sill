@@ -353,8 +353,15 @@ function applyBkBook() {
 (function () {
   const spot = $('#amap [data-go="books"]');
   const base = openMap;
-  openMap = function () { spot.style.display = bkOpen() ? '' : 'none'; spot.classList.toggle('news', bkNews()); base(); };
-  $('#amap').addEventListener('click', e => { const b = e.target.closest('[data-go="books"]'); if (!b) return; e.stopPropagation(); enterBk(); }, true);
+  openMap = function () {   // before the flower shop is visited, the bookshop shows on the map as a locked place
+    spot.style.display = ''; spot.classList.toggle('locked', !bkOpen()); spot.classList.toggle('news', bkNews()); base();
+    const L = S.bk.loan;
+    mapStatus('books', !bkOpen() ? 'Mở sau khi ghé Tiệm Hoa' : !S.bk.visited ? 'Mới · chưa ghé' : S.bk.sortDay !== dayKey() && S.story.khai < 5 ? 'Ông Khải cần phụ xếp sách'
+      : L && L.pages >= 3 ? 'Đọc xong rồi, mang sách đi trả nhé' : L ? 'Đang mượn một cuốn' : 'Hôm nay đã phụ ✓');
+  };
+  $('#amap').addEventListener('click', e => { const b = e.target.closest('[data-go="books"]'); if (!b) return; e.stopPropagation();
+    if (!bkOpen()) { SFX.click(); bump(b); toast('Tiệm sách cuối hẻm còn đóng cửa. Ghé Tiệm Hoa trước nhé 🌸', 2600); return; }
+    enterBk(); }, true);
   const baseMB = applyMapBtn;
   applyMapBtn = function () { baseMB(); if (mapOpen()) mapBtn.classList.toggle('news', mapBtn.classList.contains('news') || bkNews()); };
   const baseOut = outsideOpen;

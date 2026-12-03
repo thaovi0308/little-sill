@@ -2,5 +2,18 @@
  "`Bệ cửa của ${esc(f.n)}`": "`${esc(f.n)}’s windowsill`",
  "`<small>Bạn ấy đã ngồi bên khung cửa ${f.d} ngày</small>`": "`<small>They’ve sat by their window for ${f.d} days</small>`",
  "Kéo một cuốn sang chỗ khác, hoặc chạm hai cuốn để đổi chỗ. Đặt mỗi cuốn trên vạch cùng màu: đúng chỗ thì vạch sáng lên ✓": "Drag a book to another spot, or tap two books to swap them. Put each book on the line of its colour: the line lights up ✓ when it’s right.",
- "'Yếm xanh'": "'Blue bandana'"
+ "'Yếm xanh'": "'Blue bandana'",
+ "'Bạn đang ở đây'": "'You are here'",
+ "'Có bưu thiếp mới'": "'A new postcard'",
+ "'Chưa có thư mới'": "'No new mail'",
+ "'Mới · chưa ghé'": "'New · not visited yet'",
+ "'chậu cây đang khát'": "'thirsty pot(s)'",
+ "'Hôm nay đã phụ tưới ✓'": "'Watered today ✓'",
+ "'Mở sau khi ghé Tiệm Hoa'": "'Opens after you visit the flower shop'",
+ "'Ông Khải cần phụ xếp sách'": "'Mr. Khải needs help with a shelf'",
+ "'Đọc xong rồi, mang sách đi trả nhé'": "'Finished reading: time to return the book'",
+ "'Đang mượn một cuốn'": "'Borrowing a book'",
+ "'Hôm nay đã phụ ✓'": "'Helped today ✓'",
+ "'Tiệm sách cuối hẻm còn đóng cửa. Ghé Tiệm Hoa trước nhé 🌸'": "'The old bookshop is still closed. Visit the flower shop first 🌸'",
+ "Chăm góc cửa sổ mỗi ngày, đọc thư hàng xóm gửi, và sưởi ấm cả con hẻm nhỏ.": "Tend your little window each day, read your neighbours’ letters, and warm up the whole lane."
 }

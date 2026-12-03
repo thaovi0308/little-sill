@@ -49,12 +49,22 @@ function applyMapBtn() {
 mapBtn.addEventListener('click', e => { e.stopPropagation(); openMap(); });
 
 // ---------- alley map popup
+// a short status line under each place (playtest 03/12: say what is new, what is waiting, what is done)
+function mapStatus(go, text) {
+  const sp = $(`#amap [data-go="${go}"] span`); if (!sp) return;
+  let st = sp.querySelector('.st'); if (!st) { st = document.createElement('small'); st.className = 'st'; sp.append(st); }
+  st.textContent = text;
+}
 function openMap() {
   if (!AC) initAudio();
   duck(0.7); SFX.paper();
   const m = $('#amap');
   m.querySelector('[data-go="mail"]').classList.toggle('news', mailNews());
   m.querySelector('[data-go="shop"]').classList.toggle('news', shopNews());
+  mapStatus('home', 'Bạn đang ở đây');
+  mapStatus('mail', mailNews() ? 'Có bưu thiếp mới' : 'Chưa có thư mới');
+  const n = shopPotsLeft();
+  mapStatus('shop', !S.shop.visited ? 'Mới · chưa ghé' : n ? n + ' ' + 'chậu cây đang khát' : 'Hôm nay đã phụ tưới ✓');
   m.classList.add('show');
 }
 function closeMap() { $('#amap').classList.remove('show'); duck(1); }

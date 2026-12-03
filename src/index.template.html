@@ -87,6 +87,7 @@
   #bm-tail { position: absolute; z-index: 6; border: 0; padding: 0; border-radius: 0 0 3px 3px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
   .hit { position: absolute; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
     outline: none; }
+  @media (hover: hover) and (pointer: fine) { .hit:hover { background: radial-gradient(closest-side, rgba(255,240,200,.32), rgba(255,240,200,0)); border-radius: 50%; } }
   .hit:focus-visible { outline: 2px dashed rgba(255,255,255,.7); outline-offset: 2px; border-radius: 12px; }
   .prop { position: absolute; pointer-events: none; transform-origin: 50% 100%;
     filter: var(--lt) drop-shadow(0 3px 3px rgba(60,35,20,.28)); transition: filter 1.2s ease; }
@@ -166,6 +167,7 @@
   #intro .tap { margin-top: 1.6em; font-size: clamp(14px, calc(2.1 * var(--vh, 1vh)), 17px); font-weight: 600; letter-spacing: .05em;
     padding: .75em 1.5em; border-radius: 999px; background: rgba(255,248,240,.14);
     border: 1px solid rgba(255,248,240,.35); animation: breathe 3.2s ease-in-out infinite; }
+  #intro .goal { max-width: 80%; text-align: center; font-size: clamp(12px, calc(1.8 * var(--vh, 1vh)), 15px); opacity: .85; line-height: 1.45; margin-top: -.2em; }
   #intro .hint { font-size: clamp(11px, calc(1.6 * var(--vh, 1vh)), 13px); opacity: .6; }
   @keyframes breathe { 0%,100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
 
@@ -294,6 +296,9 @@
   .spot-b span { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 40%); background: rgba(255,250,240,.94); border-radius: 999px;
     padding: .2em .8em; white-space: nowrap; box-shadow: 0 2px 6px rgba(60,35,20,.22); border: 1.5px solid #C9A982; }
   .spot-b.news span { animation: spotGlow 1.6s ease-in-out infinite; }
+  .spot-b span .st { display: block; font-weight: 500; font-size: .78em; opacity: .75; text-align: center; margin-top: .05em; }
+  .spot-b.news span .st { opacity: 1; color: #9a5a1c; }
+  #amap .spot-b.locked img { filter: grayscale(.8) brightness(.85); } .spot-b.locked span { opacity: .8; } .spot-b.locked span::before { content: '🔒 '; }
   .spot-b.news span::before { content: '🦋 '; }
   @keyframes spotGlow { 50% { box-shadow: 0 0 0 5px rgba(249,199,79,.45), 0 2px 6px rgba(60,35,20,.22); } }
   .amap-card > small { position: absolute; bottom: -2.2em; left: 0; right: 0; text-align: center; font: .78em 'Quicksand', sans-serif; color: #fffaf0; }
@@ -590,6 +595,7 @@
   <div id="intro" role="button" aria-label="Chạm để mở cửa sổ">
     <img class="cover" src="{{COVER}}" alt="Bên Khung Cửa Nhỏ — Little Sill">
     <div class="tap">Mở khung cửa nhỏ</div>
+    <div class="goal">Chăm góc cửa sổ mỗi ngày, đọc thư hàng xóm gửi, và sưởi ấm cả con hẻm nhỏ.</div>
     <div class="hint">Nên đeo tai nghe để nghe tiếng mưa 🎧</div>
   </div>
 </div>
