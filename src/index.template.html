@@ -1509,6 +1509,8 @@ function stageReveal(modalAfter) {
     const a = document.querySelector('#note .after[hidden]'); wrap.removeEventListener('click', reveal, true); if (!a) return;
     e.stopPropagation(); a.hidden = false; const m = document.querySelector('#note .more'); if (m) m.remove();
     SFX.paper(); startTyping();
+    // the revealed part (often a picture + a button) can fall below the fold of the paper: bring it into view
+    setTimeout(() => { const n = $('#note'); const y = n.scrollTop + a.getBoundingClientRect().top - n.getBoundingClientRect().top - 12; n.scrollTo({ top: Math.min(y, n.scrollHeight - n.clientHeight), behavior: 'smooth' }); }, 120);
     if (document.querySelector('#note .after[hidden]')) wrap.addEventListener('click', reveal, true);
     else setTimeout(() => { wrap.dataset.modal = modalAfter ? '1' : ''; }, 50);
   };

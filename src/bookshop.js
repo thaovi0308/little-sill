@@ -240,8 +240,8 @@ function sortDone() {
   S.bk.sortDay = dayKey(); S.bk.sortN++;
   if (S.story.khai === 0) {   // chapter 1: the borrow card with your name
     S.story.khai = 1; S.keep.bk_card = 1; save(); applyBk();
-    showPaper(`<img class="paper-img" src="${ITEM_IMG.khai_smile}" alt="" style="max-height:9em">${staged([KHAI.sorted[0], KHAI.card],
-      `<img class="paper-img" src="${ITEM_IMG.bk_card}" alt="" style="max-height:8em"><p>Ông Khải lấy bút mực ra, nheo mắt sau cặp kính: “Cháu tên gì để ông ghi lên thẻ?”</p>
+    showPaper(`<img class="paper-img" src="${ITEM_IMG.khai_smile}" alt="" style="max-height:7em">${staged([KHAI.sorted[0], KHAI.card],
+      `<img class="paper-img" src="${ITEM_IMG.bk_card}" alt="" style="max-height:5.5em"><p>Ông Khải lấy bút mực ra, nheo mắt sau cặp kính: “Cháu tên gì để ông ghi lên thẻ?”</p>
        <input id="bk-name" maxlength="24" placeholder="Tên của bạn (không bắt buộc)" style="width:100%;font:inherit;padding:.4em .6em;border:1.5px solid #C9A982;border-radius:10px;background:#fffdf7">
        <button class="reply" id="bk-name-ok">Nhận thẻ mượn sách 📇</button>`)}`, null, true);
     stageReveal(true);
